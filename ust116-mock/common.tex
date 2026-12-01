@@ -1,0 +1,37 @@
+% ===== 共用前導（XeLaTeX）=====
+\usepackage[a4paper,top=20mm,bottom=20mm,left=20mm,right=20mm]{geometry}
+\usepackage{xeCJK}
+\IfFontExistsTF{Noto Serif CJK TC}
+  {\setCJKmainfont{Noto Serif CJK TC}[BoldFont={Noto Serif CJK TC Bold}]}
+  {\setCJKmainfont{Noto Sans CJK TC}}
+\IfFontExistsTF{Noto Sans CJK TC}{\setCJKsansfont{Noto Sans CJK TC}}{}
+\xeCJKsetup{CJKecglue={\hskip 0.15em plus 0.05em}}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{siunitx}
+\sisetup{per-mode=symbol}
+\usepackage[siunitx,europeanresistors,americaninductors]{circuitikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,patterns,calc}
+\usepackage{enumitem}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\linespread{1.25}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+% 題目區塊：題幹＋圖＋選項放在同一個不可分頁的 minipage
+\newcounter{qno}
+\newenvironment{q}[1][]%
+  {\refstepcounter{qno}\par\noindent\begin{minipage}{\linewidth}%
+   \textbf{\theqno.}\ #1\ }%
+  {\end{minipage}\par}
+% 選項：橫排與直排
+\newcommand{\opts}[4]{\par\begin{tabular}{@{}p{0.235\linewidth}p{0.235\linewidth}p{0.235\linewidth}p{0.235\linewidth}@{}}(A)~#1 & (B)~#2 & (C)~#3 & (D)~#4\end{tabular}}
+\newenvironment{choices}{\begin{enumerate}[label=(\Alph*),leftmargin=2.2em,itemsep=1pt,topsep=2pt]}{\end{enumerate}}
+% 作答留白（平板手寫）
+\newcommand{\work}[1][3.6cm]{\par\vspace{#1}\noindent\textcolor{black!25}{\rule{\linewidth}{0.3pt}}\par}
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}

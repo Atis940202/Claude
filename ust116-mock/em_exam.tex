@@ -1,0 +1,226 @@
+% ===================== 電磁學（3007）作答卷 =====================
+\setcounter{qno}{0}
+\begin{center}
+{\Large\bfseries 台灣聯合大學系統 116 學年度碩士班招生考試【全真猜題模擬考・非官方】}\\[4pt]
+{\large 類組：電機類\qquad 科目：電磁學（3007）\qquad 模擬節次：第三節}
+\end{center}
+\noindent\rule{\linewidth}{0.8pt}
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt]
+\item 考試時間 100 分鐘（模擬第三節 13:40--15:20）。本科\textbf{可使用電子計算器}（不限廠牌型號，不得以手機、平板替代）。
+\item 本試題共 20 題，均為單選題，每題 5 分，合計 100 分，答錯不倒扣。請畫記於答案卡。
+\item Constants: $\epsilon_0=8.854\times10^{-12}\ \mathrm{F/m}$, $\mu_0=4\pi\times10^{-7}\ \mathrm{H/m}$, $c=3\times10^{8}\ \mathrm{m/s}$, $\eta_0\approx377\ \Omega$. Phasors use the $e^{j\omega t}$ convention unless stated otherwise.
+\end{itemize}
+\noindent\rule{\linewidth}{0.4pt}
+
+\begin{q}
+Let $\mathbf F=2xy\,\uv x+(x^2+z)\,\uv y+y\,\uv z$. Evaluate $\int_C\mathbf F\cdot d\mathbf l$ along the helical path $C$: $x=\cos t,\ y=\sin t,\ z=t/\pi$, from $t=0$ to $t=\pi/2$.
+\opts{$0$}{$1/2$}{$1$}{$\pi/4$}
+\end{q}
+\work
+
+\begin{q}
+A point charge $Q>0$ is located at height $d$ above an infinite grounded conducting plane $z=0$. What is the total induced charge on the circular region $\rho\le d$ of the plane (centered directly below the charge)?
+\opts{$-Q/2$}{$-Q/\sqrt2$}{$-(1-1/\sqrt2)\,Q$}{$-Q$}
+\end{q}
+\work
+
+\begin{q}
+A spherical capacitor has an inner conductor of radius $1\ \mathrm{cm}$ and an outer conductor of inner radius $3\ \mathrm{cm}$. The region $1\ \mathrm{cm}<r<2\ \mathrm{cm}$ is filled with a lossless dielectric of $\epsilon_r=6$, and the region $2\ \mathrm{cm}<r<3\ \mathrm{cm}$ is air. A DC voltage is applied between the conductors. Which statement is correct?
+\begin{choices}
+\item The maximum $|\mathbf E|$ occurs at $r=1\ \mathrm{cm}$.
+\item The maximum $|\mathbf E|$ occurs at $r=2\ \mathrm{cm}$, just on the air side.
+\item $\mathbf D$ is discontinuous at $r=2\ \mathrm{cm}$.
+\item $|\mathbf E|$ is continuous at $r=2\ \mathrm{cm}$.
+\end{choices}
+\end{q}
+\work
+
+\begin{q}
+Two lossy dielectric layers fill the space between two large parallel plates (see figure). Layer 1 ($0<x<d$) has permittivity $\epsilon$ and conductivity $2\sigma$; layer 2 ($d<x<2d$) has permittivity $\epsilon$ and conductivity $\sigma$. The plate at $x=0$ is held at $V_0$ and the plate at $x=2d$ is grounded. In the DC steady state, the free surface charge density at the interface $x=d$ is
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\fill[black!8] (0,0) rectangle (2,2.4); \fill[black!18] (2,0) rectangle (4,2.4);
+\draw[very thick] (0,-0.2)--(0,2.6) node[above]{$V_0$};
+\draw[very thick] (4,-0.2)--(4,2.6) node[above]{$0\ \mathrm V$};
+\draw[dashed] (2,0)--(2,2.4);
+\node at (1,1.5) {$\epsilon,\ 2\sigma$}; \node at (3,1.5) {$\epsilon,\ \sigma$};
+\draw[->] (0,-0.5)--(4.6,-0.5) node[right]{$x$};
+\foreach \p/\l in {0/0,2/d,4/2d} \draw (\p,-0.4)--(\p,-0.6) node[below]{$\l$};
+\end{tikzpicture}
+\end{center}
+\opts{$\dfrac{\epsilon V_0}{3d}$}{$0$}{$-\dfrac{\epsilon V_0}{3d}$}{$\dfrac{2\epsilon V_0}{3d}$}
+\end{q}
+\work
+
+\begin{q}
+A long rectangular slot $0<x<a$, $0<y<a$ (infinitely long in $z$) has potentials $V=0$ on the sides $x=0$, $x=a$, and $y=0$, while the top side $y=a$ is held at $V=V_0\sin(\pi x/a)$, as shown. The potential at the center $(a/2,\,a/2)$ is closest to
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\draw[thick] (0,0) rectangle (3,3);
+\node[below] at (1.5,0) {$V=0$}; \node[left] at (0,1.5) {$V=0$}; \node[right] at (3.05,2.4) {$V=0$};
+\node[above] at (1.5,3) {$V=V_0\sin(\pi x/a)$};
+\fill (1.5,1.5) circle (1.5pt) node[below]{$(a/2,a/2)$};
+\draw[->] (-1.4,-0.6)--(3.6,-0.6) node[right]{$x$}; \draw[->] (-1.4,-0.6)--(-1.4,3.6) node[above]{$y$};
+\node[below] at (3,-0.6) {$a$};
+\end{tikzpicture}
+\end{center}
+\opts{$0.50\,V_0$}{$0.25\,V_0$}{$0.20\,V_0$}{$0.40\,V_0$}
+\end{q}
+\work
+
+\begin{q}
+A thin wire bent into an equilateral triangle of side $a$ carries a steady current $I$, as shown. The magnitude of $\mathbf B$ at the centroid $O$ of the triangle is
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+\coordinate (A) at (0,0); \coordinate (B) at (3,0); \coordinate (C) at (1.5,2.598);
+\draw[thick] (A)--(B)--(C)--cycle;
+\draw[->,thick] (1.3,0)--(1.8,0); \node[below] at (1.5,0) {$I$};
+\fill (1.5,0.866) circle (1.5pt) node[right]{$O$};
+\node[below left] at (A) {}; \node at (2.6,1.5) {$a$};
+\end{tikzpicture}
+\end{center}
+\opts{$\dfrac{3\mu_0 I}{2\pi a}$}{$\dfrac{9\mu_0 I}{2\pi a}$}{$\dfrac{2\sqrt2\,\mu_0 I}{\pi a}$}{$\dfrac{3\sqrt3\,\mu_0 I}{2\pi a}$}
+\end{q}
+\work
+
+\begin{q}
+A toroid with a rectangular cross section (inner radius $a=1\ \mathrm{cm}$, outer radius $b=4\ \mathrm{cm}$, height $h=1\ \mathrm{cm}$) is wound uniformly with $N=200$ turns. The region $a<r<c$ with $c=2\ \mathrm{cm}$ is filled with a linear magnetic material of $\mu_r=100$, and the region $c<r<b$ is air (see the cross section). The self-inductance is closest to
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\draw[->] (-0.3,0)--(5,0) node[right]{$r$};
+\draw[dashed] (0,-0.3)--(0,2.0) node[above]{axis};
+\fill[black!18] (1,0.4) rectangle (2,1.4); \draw (1,0.4) rectangle (4,1.4); \draw (2,0.4)--(2,1.4);
+\node at (1.5,0.9) {\small $\mu_r$}; \node at (3,0.9) {\small air};
+\foreach \p/\l in {1/a,2/c,4/b} \draw (\p,0.05)--(\p,-0.05) node[below]{$\l$};
+\draw[<->] (4.3,0.4)--(4.3,1.4) node[midway,right]{$h$};
+\end{tikzpicture}
+\end{center}
+\opts{$0.11\ \mathrm{mH}$}{$2.8\ \mathrm{mH}$}{$11.1\ \mathrm{mH}$}{$5.6\ \mathrm{mH}$}
+\end{q}
+\work
+
+\begin{q}
+A magnetic core ($\mu_r=2000$) has a mean path length of $40\ \mathrm{cm}$ and a uniform cross section of $4\ \mathrm{cm^2}$, with an air gap of length $1\ \mathrm{mm}$ cut in it. A coil of $N=500$ turns carries $I=1\ \mathrm A$. Neglecting fringing and leakage, the flux density in the gap is closest to
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\draw[thick,fill=black!10,even odd rule] (0,0) rectangle (4,3) (0.7,0.7) rectangle (3.3,2.3);
+\fill[white] (3.3,1.4) rectangle (4.05,1.6); \draw (3.3,1.4)--(4,1.4) (3.3,1.6)--(4,1.6);
+\node[right] at (4.1,1.5) {gap $1\ \mathrm{mm}$};
+\foreach \y in {0.9,1.1,...,2.1} \draw[thick] (-0.15,\y)--(0.85,\y+0.1);
+\node[left] at (-0.2,1.5) {$N,\ I$};
+\end{tikzpicture}
+\end{center}
+\opts{$0.52\ \mathrm T$}{$0.63\ \mathrm T$}{$0.26\ \mathrm T$}{$1.05\ \mathrm T$}
+\end{q}
+\work
+
+\begin{q}
+A long straight wire carries a constant current $I=10\ \mathrm A$ in the $+\uv y$ direction. A square conducting loop of side $a=0.1\ \mathrm m$ lies in the same plane; its near side is parallel to the wire at distance $x$ and the loop moves directly away from the wire with speed $v=5\ \mathrm{m/s}$, as shown. At the instant $x=0.1\ \mathrm m$, the induced emf and the direction of the induced current in the near side of the loop are
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\draw[very thick,->] (0,-0.3)--(0,2.6) node[above]{$I$};
+\draw[thick] (1.5,0.3) rectangle (3,1.8);
+\draw[<->] (0,-0.1)--(1.5,-0.1) node[midway,below]{$x$};
+\draw[<->] (1.5,2.0)--(3,2.0) node[midway,above]{$a$};
+\draw[->,thick] (3.2,1.05)--(4.0,1.05) node[right]{$v$};
+\end{tikzpicture}
+\end{center}
+\begin{choices}
+\item $5\ \mathrm{\mu V}$; antiparallel to $I$
+\item $10\ \mathrm{\mu V}$; parallel to $I$
+\item $2.5\ \mathrm{\mu V}$; parallel to $I$
+\item $5\ \mathrm{\mu V}$; parallel to $I$
+\end{choices}
+\end{q}
+\work
+
+\begin{q}
+Seawater has $\sigma=4\ \mathrm{S/m}$, $\epsilon_r=81$, $\mu_r=1$. At what frequency does the amplitude of the conduction current density equal that of the displacement current density?
+\opts{$5.58\ \mathrm{GHz}$}{$141\ \mathrm{MHz}$}{$888\ \mathrm{MHz}$}{$49.4\ \mathrm{MHz}$}
+\end{q}
+\work
+
+\begin{q}
+A $10\ \mathrm{MHz}$ plane wave is normally incident on a thick copper slab ($\sigma=5.8\times10^7\ \mathrm{S/m}$, $\mu_r=1$). Inside the copper, at what depth below the surface has the time-averaged power density dropped by $30\ \mathrm{dB}$ relative to its value just inside the surface?
+\opts{$20.9\ \mathrm{\mu m}$}{$72.2\ \mathrm{\mu m}$}{$144\ \mathrm{\mu m}$}{$239\ \mathrm{\mu m}$}
+\end{q}
+\work
+
+\begin{q}
+The phasor electric field of a uniform plane wave in free space is $\mathbf E=E_0(\uv x+j\,\uv y)\,e^{-jkz}$ with $E_0$ real and positive. Using the IEEE convention (handedness defined with the thumb pointing in the direction of propagation), the wave is
+\begin{choices}
+\item linearly polarized.
+\item right-hand circularly polarized.
+\item left-hand circularly polarized.
+\item elliptically (but not circularly) polarized.
+\end{choices}
+\end{q}
+\work
+
+\begin{q}
+A parallel-polarized (TM) plane wave travels in glass ($n=1.5$) and is obliquely incident on a planar glass--air interface. At which angle of incidence (measured in the glass) is the reflected power zero?
+\opts{$33.7^\circ$}{$41.8^\circ$}{$56.3^\circ$}{No such angle exists.}
+\end{q}
+\work
+
+\begin{q}
+A lossless $50\ \Omega$ line is terminated in $Z_L=50+j50\ \Omega$. The voltage standing-wave ratio $S$ and the distance from the load to the \emph{first voltage minimum} are
+\begin{choices}
+\item $S=2.62$; $0.088\lambda$
+\item $S=1.62$; $0.338\lambda$
+\item $S=2.62$; $0.162\lambda$
+\item $S=2.62$; $0.338\lambda$
+\end{choices}
+\end{q}
+\work
+
+\begin{q}
+A sinusoidal generator with open-circuit amplitude $V_g=10\ \mathrm V$ and internal resistance $R_g=50\ \Omega$ drives a lossless $50\ \Omega$ line of arbitrary length terminated in $R_L=100\ \Omega$. The time-averaged power delivered to the load is
+\opts{$0.250\ \mathrm W$}{$0.222\ \mathrm W$}{$0.111\ \mathrm W$}{It depends on the line length.}
+\end{q}
+\work
+
+\begin{q}
+In the circuit shown, a step voltage of $9\ \mathrm V$ is applied at $t=0$ through $R_g=25\ \Omega$ to a lossless line with $Z_0=50\ \Omega$ and one-way delay $T=10\ \mathrm{ns}$, terminated in $R_L=100\ \Omega$. The line is initially uncharged. The voltage at the midpoint $M$ of the line at $t=27\ \mathrm{ns}$ is
+\begin{center}
+\begin{circuitikz}[scale=0.85,transform shape]
+\draw (0,0) to[V,l=$9u(t)\ \mathrm V$] (0,2) to[R,l={$R_g=25\,\Omega$}] (2.5,2);
+\draw[very thick] (2.5,2)--(7.5,2); \draw[very thick] (2.5,0)--(7.5,0); \draw (0,0)--(2.5,0);
+\node[above] at (5,2.05) {$Z_0=50\,\Omega,\ T=10\ \mathrm{ns}$};
+\draw (7.5,2) to[R,l={$R_L=100\,\Omega$}] (7.5,0);
+\draw[dashed] (5,1.9)--(5,-0.2) node[below]{$M$ (midpoint)};
+\end{circuitikz}
+\end{center}
+\opts{$6.00\ \mathrm V$}{$8.00\ \mathrm V$}{$7.20\ \mathrm V$}{$7.33\ \mathrm V$}
+\end{q}
+\work
+
+\begin{q}
+On a lossless line, the normalized admittance at a certain point is $y=1+j1$. A \emph{short-circuited} stub of the same characteristic impedance is connected in shunt at that point to achieve a match. The shortest stub length is
+\opts{$\lambda/8$}{$3\lambda/8$}{$\lambda/4$}{$\lambda/16$}
+\end{q}
+\work
+
+\begin{q}
+An air-filled rectangular waveguide has $a=2.286\ \mathrm{cm}$ and $b=1.016\ \mathrm{cm}$ and is operated at $10\ \mathrm{GHz}$ in its dominant mode. The wave impedance of this mode is closest to
+\opts{$377\ \Omega$}{$284\ \Omega$}{$499\ \Omega$}{$664\ \Omega$}
+\end{q}
+\work
+
+\begin{q}
+An air-filled rectangular waveguide with $a=2\ \mathrm{cm}$ ($a>b$) is driven at $5\ \mathrm{GHz}$ with the field pattern of the $\mathrm{TE}_{10}$ mode. Assuming perfect conductors, by how much is the field amplitude reduced after $5\ \mathrm{cm}$ along the guide?
+\opts{$0\ \mathrm{dB}$ (lossless guide)}{$25.4\ \mathrm{dB}$}{$50.8\ \mathrm{dB}$}{$117\ \mathrm{dB}$}
+\end{q}
+\work
+
+\begin{q}
+A cubic cavity with perfectly conducting walls has side length $3\ \mathrm{cm}$ and is completely filled with a lossless dielectric of $\epsilon_r=2.25$. Taking $z$ as the reference direction for TE/TM labels, which statement about its lowest resonance is correct?
+\begin{choices}
+\item $7.07\ \mathrm{GHz}$; three degenerate modes ($\mathrm{TE}_{101}$, $\mathrm{TE}_{011}$, $\mathrm{TM}_{110}$).
+\item $4.71\ \mathrm{GHz}$; three degenerate modes ($\mathrm{TE}_{101}$, $\mathrm{TE}_{011}$, $\mathrm{TM}_{110}$).
+\item $4.71\ \mathrm{GHz}$; only the $\mathrm{TE}_{101}$ mode resonates.
+\item $3.14\ \mathrm{GHz}$; only the $\mathrm{TM}_{110}$ mode resonates.
+\end{choices}
+\end{q}
+\work
+\begin{center}\textbf{—— 電磁學 試題結束 ——}\end{center}

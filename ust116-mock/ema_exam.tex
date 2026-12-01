@@ -1,0 +1,256 @@
+% ===================== 工程數學 C（3005）作答卷 =====================
+\setcounter{qno}{0}
+\begin{center}
+{\Large\bfseries 台灣聯合大學系統 116 學年度碩士班招生考試【全真猜題模擬考・非官方】}\\[4pt]
+{\large 類組：電機類\qquad 科目：工程數學 C（3005）\qquad 模擬節次：第二節}
+\end{center}
+\noindent\rule{\linewidth}{0.8pt}
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt]
+\item 考試時間 100 分鐘（模擬第二節 10:30--12:10）。本科\textbf{不可使用電子計算器}。
+\item 本試題共 20 題，均為複選題，每題 5 分，合計 100 分。每題有一個或多個正確選項，\textbf{全對才給分}，答錯不倒扣。請畫記於答案卡。
+\item Notation: $\mathbb{R}^{m\times n}$ denotes real $m\times n$ matrices; $P_n$ denotes real polynomials of degree at most $n$; $u(t)$ is the unit step and $\delta(t)$ the Dirac delta.
+\end{itemize}
+\noindent\rule{\linewidth}{0.4pt}
+
+\begin{q}
+Let
+$A=\begin{bmatrix}1&2&0&3\\2&4&1&8\\-1&-2&1&-1\end{bmatrix}$ and $\mathbf b=\begin{bmatrix}1\\3\\0\end{bmatrix}$.
+Consider the linear system $A\mathbf x=\mathbf b$, $\mathbf x\in\mathbb R^4$. Which of the following statements is/are true?
+\begin{choices}
+\item Every solution $\mathbf x$ has its fourth component $x_4=0$.
+\item The system is consistent.
+\item The solution set is a two-dimensional affine subset (a translate of a 2-dimensional subspace) of $\mathbb R^4$.
+\item $\mathbf x=[1\ 0\ 1\ 0]^T$ is a solution.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Continue from Question 1. Which of the following statements is/are true?
+\begin{choices}
+\item $[1\ {-1}\ 1]^T$ belongs to the null space of $A^T$.
+\item $\dim N(A^T)=1$.
+\item For $\mathbf c=[c_1\ c_2\ c_3]^T$, the system $A\mathbf x=\mathbf c$ is consistent if and only if $3c_1-c_2+c_3=0$.
+\item The columns of $A$ span $\mathbb R^3$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Which of the following sets is/are subspace(s) of the indicated vector space (with the usual addition and scalar multiplication)?
+\begin{choices}
+\item $\{A\in\mathbb R^{2\times2}: A^2=A\}$ in $\mathbb R^{2\times2}$.
+\item $\{A\in\mathbb R^{3\times3}: A^T=-A\}$ in $\mathbb R^{3\times3}$.
+\item $\{f\in C[0,1]: \int_0^1 f(x)\,dx=1\}$ in $C[0,1]$.
+\item $\{p\in P_3: p(1)=p'(1)\}$ in $P_3$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Let $A\in\mathbb R^{4\times4}$ with $\det(A)=3$. Which of the following statements is/are true?
+\begin{choices}
+\item $\det(2A^{-1})=16/3$.
+\item $\det(\operatorname{adj}A)=27$, where $\operatorname{adj}A$ is the adjugate (classical adjoint) of $A$.
+\item $\det(-A)=-3$.
+\item If $B$ is obtained from $A$ by first interchanging rows 1 and 2 and then adding $2\times$(row 1) to row 3, then $\det(B)=-3$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Define $T:P_2\to P_2$ by $T(p)(x)=(x+1)\,p'(x)+p(0)$. Which of the following statements is/are true?
+\begin{choices}
+\item $T$ is invertible.
+\item $T$ is diagonalizable.
+\item The eigenvalues of $T$ are exactly $1$ and $2$.
+\item $T(x^2+x)=2x^2+3x+1$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Let $S=\begin{bmatrix}2&1&1\\1&2&1\\1&1&2\end{bmatrix}$. Which of the following statements is/are true?
+\begin{choices}
+\item $\operatorname{rank}(S-I)=2$.
+\item $\operatorname{tr}(S^5)=1025$.
+\item $1/4$ is an eigenvalue of $S^{-1}$.
+\item There is an orthogonal matrix $Q$ such that $Q^TSQ$ is diagonal.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+On $P_2$ define the inner product $\langle p,q\rangle=\int_{-1}^{1}p(x)q(x)\,dx$. Apply the Gram--Schmidt process (without normalization) to the ordered basis $\{1,x,x^2\}$. Which of the following statements is/are true?
+\begin{choices}
+\item $x$ and $x^2$ are orthogonal.
+\item $\|x\|=2/3$.
+\item The third orthogonal vector produced is $x^2-\tfrac12$.
+\item The orthogonal projection of $x^2$ onto $\operatorname{span}\{1,x\}$ is the constant polynomial $\tfrac13$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Fit the line $y=c_0+c_1t$ to the data $(t,y)=(0,1),(1,3),(2,4),(3,4)$ in the least-squares sense. Let $\mathbf r$ be the residual vector (observed minus fitted). Which of the following statements is/are true?
+\begin{choices}
+\item $c_1=1$.
+\item $c_0=1$.
+\item $\mathbf r$ is orthogonal to $[1\ 1\ 1\ 1]^T$.
+\item $\|\mathbf r\|^2=1$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Let $A=\begin{bmatrix}3&1\\-1&1\end{bmatrix}$. Which of the following statements is/are true?
+\begin{choices}
+\item $A$ is diagonalizable over $\mathbb C$.
+\item $A$ is similar to $\begin{bmatrix}2&1\\0&2\end{bmatrix}$.
+\item $e^{At}=e^{2t}\begin{bmatrix}1+t&t\\t&1-t\end{bmatrix}$.
+\item $A^{10}=2^{10}I+10\cdot2^{9}(A-2I)$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Which of the following statements is/are true?
+\begin{choices}
+\item If $A\in\mathbb R^{n\times n}$ satisfies $A^2=0$, then $I-A$ is invertible.
+\item If $A,B\in\mathbb R^{n\times n}$ have the same eigenvalues with the same algebraic multiplicities, then $A$ and $B$ are similar.
+\item For every $A\in\mathbb R^{m\times n}$, the matrix $A^TA$ is positive semidefinite.
+\item If $\mathbf v_1,\mathbf v_2,\mathbf v_3$ are linearly independent, then $\mathbf v_1+\mathbf v_2,\ \mathbf v_2+\mathbf v_3,\ \mathbf v_3+\mathbf v_1$ are linearly dependent.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Consider $y'(x)+\dfrac{y(x)}{x}=x\,y(x)^2$ for $x>0$ with $y(1)=1$. Which of the following statements is/are true?
+\begin{choices}
+\item It is a linear differential equation in $y$.
+\item The solution is $y(x)=\dfrac{1}{2x-x^2}$.
+\item The solution exists on $0<x<2$ and $|y(x)|\to\infty$ as $x\to2^-$.
+\item $y(1/2)=3/4$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Let $y(t)$ solve $y''+4y=8\sin 2t$, $y(0)=0$, $y'(0)=0$. Which of the following statements is/are true?
+\begin{choices}
+\item $y(t)$ is unbounded as $t\to\infty$.
+\item $y(\pi/2)=\pi$.
+\item $y(\pi)=2\pi$.
+\item A particular solution can be found with the trial form $y_p=A\cos2t+B\sin2t$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Consider $x^2y''-3xy'+4y=0$ for $x>0$. Which of the following statements is/are true?
+\begin{choices}
+\item $\{x^2,\ x^2\ln x\}$ is a fundamental set of solutions.
+\item The Wronskian of $x^2$ and $x^2\ln x$ equals $x^3$.
+\item The solution satisfying $y(1)=0,\ y'(1)=1$ is $y=x^2\ln x$.
+\item Every solution is bounded on $(0,\infty)$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Consider the system $\mathbf x'(t)=\begin{bmatrix}1&2\\2&1\end{bmatrix}\mathbf x(t)$ with $\mathbf x(0)=\begin{bmatrix}3\\1\end{bmatrix}$, $\mathbf x=[x_1\ x_2]^T$. Which of the following statements is/are true?
+\begin{choices}
+\item The equilibrium $\mathbf x=\mathbf 0$ is a saddle point.
+\item $x_1(t)=2e^{3t}+e^{-t}$.
+\item $x_2(t)=2e^{3t}+e^{-t}$.
+\item There exists a nonzero initial vector whose solution tends to $\mathbf 0$ as $t\to\infty$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Continue from Question 14. Now consider the nonhomogeneous system $\mathbf x'=\begin{bmatrix}1&2\\2&1\end{bmatrix}\mathbf x+\begin{bmatrix}3\\0\end{bmatrix}$. Which of the following statements is/are true?
+\begin{choices}
+\item The constant vector $\mathbf x_p=[-1\ \ 2]^T$ is a particular solution.
+\item The general solution is $\mathbf x_p+c_1e^{3t}\begin{bmatrix}1\\1\end{bmatrix}+c_2e^{-t}\begin{bmatrix}1\\-1\end{bmatrix}$, where $\mathbf x_p$ is the unique constant solution.
+\item With $\mathbf x(0)=[1\ \ {-2}]^T$, the solution is constant for all $t$.
+\item With $\mathbf x(0)=[2\ \ {-1}]^T$, the solution converges to a constant vector as $t\to\infty$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Seek a power-series solution $y=\sum_{n=0}^{\infty}a_nx^n$ of $y''-xy'-y=0$ about $x=0$. Which of the following statements is/are true?
+\begin{choices}
+\item The coefficients satisfy $a_{n+2}=\dfrac{a_n}{n+2}$ for $n\ge0$.
+\item With $y(0)=1,\ y'(0)=0$, the solution is $y=e^{x^2/2}$.
+\item The radius of convergence of the series is $1$.
+\item With $y(0)=0,\ y'(0)=1$, the coefficient $a_3=\tfrac13$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Consider $2x^2y''+xy'-(1+x)y=0$ near $x=0$, and seek Frobenius solutions $y=\sum_{n=0}^{\infty}a_nx^{n+r}$ with $a_0\neq0$. Which of the following statements is/are true?
+\begin{choices}
+\item $x=0$ is an irregular singular point.
+\item The indicial roots are $r=1$ and $r=\tfrac12$.
+\item One of the two linearly independent solutions must contain a $\ln x$ term.
+\item For the root $r=1$, $a_1=a_0/3$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Let $y(t)$, $t\ge0$, solve $y''+y=\delta(t-\pi)$, $y(0)=0$, $y'(0)=1$, and let $Y(s)$ be its Laplace transform. Which of the following statements is/are true?
+\begin{choices}
+\item $y(t)=0$ for all $t>\pi$.
+\item $y'(t)$ has a jump of $+1$ at $t=\pi$.
+\item $Y(s)=\dfrac{1+e^{-\pi s}}{s^2+1}$.
+\item $y(t)$ is continuous at $t=\pi$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Let $f(x)=|x|$ on $-\pi<x<\pi$, extended periodically with period $2\pi$, and let its Fourier series be $\frac{a_0}{2}+\sum_{n\ge1}(a_n\cos nx+b_n\sin nx)$. Which of the following statements is/are true?
+\begin{choices}
+\item $b_n=0$ for all $n$.
+\item The Gibbs phenomenon appears near $x=0$.
+\item The series implies $\displaystyle\sum_{k=1}^{\infty}\frac{1}{(2k-1)^2}=\frac{\pi^2}{8}$.
+\item $a_2=-\dfrac{1}{\pi}$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+
+\begin{q}
+Let $u(x,t)$ solve $u_t=4u_{xx}$, $0<x<\pi$, $t>0$, with $u(0,t)=u(\pi,t)=0$ and $u(x,0)=3\sin x-\sin3x$. Which of the following statements is/are true?
+\begin{choices}
+\item $u(\pi/2,t)=3e^{-4t}+e^{-36t}$.
+\item $u(x,t)\to0$ for every $x$ as $t\to\infty$.
+\item The $n$-th separated solution decays like $e^{-n^2t}$.
+\item If the boundary conditions were replaced by $u_x(0,t)=u_x(\pi,t)=0$ (same initial condition), then $u(x,t)\to\dfrac{16}{3\pi}$ as $t\to\infty$.
+\item None of the above is true.
+\end{choices}
+\end{q}
+\work[3.2cm]
+\begin{center}\textbf{—— 工程數學 C 試題結束 ——}\end{center}

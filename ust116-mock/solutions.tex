@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+\input{common.tex}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 116 台聯大碩士班電機類 全真猜題模擬考（非官方）}
+\fancyhead[R]{\small 解析卷}
+\fancyfoot[C]{\small 第 \thepage\ 頁}
+\newcommand{\sol}[2]{\par\needspace{5\baselineskip}\noindent\textbf{第 #1 題}\quad 答案：\textbf{#2}\par}
+\newcommand{\pt}[1]{\textbf{【#1】}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 116 學年度台聯大碩士班電機類\\[4pt] 全真猜題模擬考　解析卷}\\[6pt]
+{\small 說明與解析使用繁體中文；試題語言依各科歷屆樣本（電子學中文題幹，工程數學 C 與電磁學英文題幹）。}
+\end{center}
+
+\section*{一、各科速查答案}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}c|cccccccccc@{}}
+\toprule
+\multicolumn{11}{c}{\textbf{電子學（3001）}　單選／複選，每題 5 分，複選全對才給分}\\\midrule
+題號 & 1&2&3&4&5&6&7&8&9&10\\
+答案 & B&ABC&D&AB&A&E&C&ABD&C&B\\\midrule
+題號 & 11&12&13&14&15&16&17&18&19&20\\
+答案 & AD&D&C&A&AC&D&A&ABC&E&BC\\\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\begin{tabular}{@{}c|cccccccccc@{}}
+\toprule
+\multicolumn{11}{c}{\textbf{工程數學 C（3005）}　全為複選，每題 5 分，全對才給分}\\\midrule
+題號 & 1&2&3&4&5&6&7&8&9&10\\
+答案 & BCD&BC&BD&ABD&ACD&CD&AD&ACD&BD&AC\\\midrule
+題號 & 11&12&13&14&15&16&17&18&19&20\\
+答案 & BC&AB&ABC&ABD&BC&ABD&E&ABCD&AC&ABD\\\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+\begin{tabular}{@{}c|cccccccccc@{}}
+\toprule
+\multicolumn{11}{c}{\textbf{電磁學（3007）}　全為單選，每題 5 分}\\\midrule
+題號 & 1&2&3&4&5&6&7&8&9&10\\
+答案 & B&C&B&A&C&B&D&A&D&C\\\midrule
+題號 & 11&12&13&14&15&16&17&18&19&20\\
+答案 & B&C&A&D&B&D&A&C&C&B\\\bottomrule
+\end{tabular}
+\end{center}
+配分核對：每科 20 題 $\times$ 5 分 $=100$ 分，三科合計 300 分。
+
+\newpage
+\section*{二、電子學（3001）逐題解析}
+
+\sol{1}{(B) 60.7 dB}
+\pt{條件判讀} 理想 op amp 本身不會產生共模增益，共模輸出完全來自電阻比失配 $R_4/R_3\ne R_2/R_1$；選 (E) 是把「理想 op amp」誤當成「理想電路」。\\
+\pt{關鍵列式} $v_O=\left(1+\frac{R_2}{R_1}\right)\frac{R_4}{R_3+R_4}v_2-\frac{R_2}{R_1}v_1=9.9908\,v_2-10\,v_1$。代入 $v_1=v_{cm}-v_d/2$、$v_2=v_{cm}+v_d/2$：
+$A_d=\frac{9.9908+10}{2}=9.9954$，$A_{cm}=9.9908-10=-0.00917$。\\
+\pt{結果} $\mathrm{CMRR}=20\log(9.9954/0.00917)=60.7$ dB。
+
+\sol{2}{(A)(B)(C)}
+(A) 正確：$A_f=A_0/(1+A_0\beta)=1000/101=9.90$。
+(B) 正確：$f_M=\mathrm{SR}/(2\pi V_p)=0.5\times10^6/(2\pi\cdot10)=7.96$ kHz。
+(C) 正確：單極點時 $f_{3dB}=\mathrm{GBW}/(1/\beta)=1\,\mathrm{MHz}/10=100$ kHz。
+(D) 錯誤：$V_{OS}$ 等效於串接在非反相輸入端，會被放大 $(1+R_2/R_1)=10$ 倍，輸出抵補約 $10$ mV。
+
+\sol{3}{(D) 0.53 mA}
+\pt{條件判讀} 先假設 $D_1$、$D_2$ 都導通，再檢查兩者電流是否都為正。\\
+\pt{關鍵列式} $D_1$ 導通 $\Rightarrow v_O=2-0.7=1.3$ V；$D_2$ 導通 $\Rightarrow v_P=1.3+0.7=2.0$ V。
+$I_{D2}=(5-2.0)/5\mathrm{k}=0.60$ mA；流入 $10\,\mathrm{k}\Omega$ 的電流 $=(1.3+10)/10\mathrm{k}=1.13$ mA。\\
+\pt{結果} $I_{D1}=1.13-0.60=0.53$ mA $>0$，$I_{D2}>0$，假設成立。(B) 是 $D_2$ 的電流，(C) 是電阻上的總電流。
+
+\sol{4}{(A)(B)}
+(A) 正確：橋式整流一次導通兩顆二極體，$V_p=12-2(0.7)=10.6$ V。
+(B) 正確：全波整流漣波頻率為 $2f$，$V_r\approx V_p/(2fRC)=10.6/(2\cdot60\cdot10^3\cdot10^{-3})=0.088$ V。
+(C) 錯誤：橋式整流每顆二極體的 PIV $\approx V_{s,\mathrm{peak}}-0.7\approx11.3$ V；$2V_{s,\mathrm{peak}}$ 是中心抽頭式的結果。
+(D) 錯誤：漣波基本頻率為 $120$ Hz。
+
+\sol{5}{(A) 2.49 mV}
+\pt{條件判讀} 先求直流偏壓，再用小訊號電阻 $r_d$。注意 $1$ V 峰值本身不算小，但它大部分落在 $R$ 上，二極體兩端的交流電壓遠小於 $V_T$，所以小訊號近似成立。\\
+\pt{關鍵列式} $I_D=(10.7-0.7)/10\mathrm{k}=1$ mA，$r_d=V_T/I_D=25\,\Omega$；$v_d=1\cdot\frac{25}{10\,000+25}$。\\
+\pt{結果} $v_d\approx2.49$ mV。
+
+\sol{6}{(E) 1.28 mA}
+\pt{條件判讀} 這題的陷阱是「先假設飽和」。$V_G=10\cdot400/(600+400)=4$ V。\\
+\pt{關鍵列式（先假設飽和）} $I_D=\tfrac12(V_{GS}-1)^2$、$V_{GS}=4-I_D$（單位 mA、k$\Omega$）$\Rightarrow V_{OV}=-1+\sqrt7=1.646$ V，$I_D=1.354$ mA。
+但此時 $V_{DS}=10-7I_D=0.52$ V $<V_{OV}$，假設不成立，(A) 是錯誤假設下的結果。\\
+\pt{改用三極區} $I_D=k_n\left[(V_{GS}-V_t)V_{DS}-\tfrac12V_{DS}^2\right]$，其中 $V_{GS}=4-I_D$、$V_{DS}=10-7I_D$。數值求解得 $I_D=1.275$ mA，$V_{DS}=1.07$ V $<V_{OV}=1.72$ V，假設自洽。\\
+\pt{結果} $I_D\approx1.28$ mA。
+
+\sol{7}{(C) $-5$}
+\pt{條件判讀} $R_{S2}$ 被 $C_S$ 旁路，只剩 $R_{S1}$ 形成源極退化；負載是 $R_D\parallel R_L$。\\
+\pt{關鍵列式} $A_v=-\dfrac{g_m(R_D\parallel R_L)}{1+g_mR_{S1}}=-\dfrac{2\cdot5}{1+2\cdot0.5}$。\\
+\pt{結果} $A_v=-5$。(B) 忽略了退化電阻，(A) 又忽略了 $R_L$。
+
+\sol{8}{(A)(B)(D)}
+(A) 正確：$A_v=\frac{g_mR_S}{1+g_mR_S}<1$，$R_o=R_S\parallel(1/g_m)$。
+(B) 正確：從源極看入，$R_{in}\approx1/g_m$。
+(C) 錯誤：MOSFET 閘極的直流輸入電阻原本就趨近無限大，源極退化改變的是增益與線性度，不是閘極看入的輸入電阻。
+(D) 正確：考慮基體效應時，$A_v=\frac{g_mR_S}{1+(g_m+g_{mb})R_S}$，增益下降。
+
+\sol{9}{(C) 1.56 mA，4.19 V}
+\pt{條件判讀} 分壓偏壓要用 Thévenin 等效，不能忽略 $R_B$；也不能漏掉 $R_E$ 上的壓降。\\
+\pt{關鍵列式} $V_{BB}=12\cdot10/50=2.4$ V，$R_B=40\mathrm{k}\parallel10\mathrm{k}=8$ k$\Omega$。
+$I_B=\frac{2.4-0.7}{8\mathrm k+101\cdot1\mathrm k}=15.6\,\mu$A，$I_C=1.56$ mA，$I_E=1.575$ mA。
+$V_{CE}=12-1.56\cdot4-1.575\cdot1=4.19$ V $>0.2$ V，位於主動區。\\
+\pt{結果} (A) 忽略了 $R_B$，(B) 漏算了 $R_E$ 的壓降。
+
+\sol{10}{(B) $-71.3$}
+$g_m=I_C/V_T=62.4$ mA/V，$r_\pi=\beta/g_m=1.60$ k$\Omega$；$R_E$ 被旁路。
+$R_{in}=R_B\parallel r_\pi=8\mathrm k\parallel1.60\mathrm k=1.34$ k$\Omega$。
+$\dfrac{v_o}{v_{sig}}=\dfrac{R_{in}}{R_{in}+R_{sig}}\left[-g_m(R_C\parallel R_L)\right]=0.572\times(-124.8)=-71.3$。
+(A) 忽略了訊號源的分壓。
+
+\sol{11}{(A)(D)}
+(A) 正確：$I_O/I_{REF}=1/(1+2/\beta)=0.980$。
+(B) 錯誤：Widlar 電流源滿足 $V_T\ln(I_{REF}/I_O)=I_OR_E$，兩者是對數關係，不是線性比例；它的優點是只用中等大小的電阻就能得到很小的電流。
+(C) 錯誤：$V_A$ 有限代表 $r_o=V_A/I_C$ 有限，輸出電流會隨 $V_{CE}$ 改變。
+(D) 正確：Wilson 電流鏡的比例誤差約為 $2/\beta^2$。
+
+\sol{12}{(D) 100 $\Omega$}
+$r_e=V_T/I_E=12.5\,\Omega$；從射極看入的電阻 $=r_e+\frac{R_{sig}}{\beta+1}=12.5+99.0=111.5\,\Omega$，再與 $R_E$ 並聯：$R_o=1\mathrm k\parallel111.5=100\,\Omega$。
+(A) 忽略了 $R_{sig}$，(B) 忘記並聯 $R_E$。
+
+\sol{13}{(C) $-5100$}
+\pt{條件判讀} 增益 $=-g_{m1}\times(R_{o,\mathrm{down}}\parallel R_{o,\mathrm{up}})$，上下兩側都是疊接結構。\\
+\pt{關鍵列式} $R_{o,\mathrm{down}}\approx g_{m2}r_{o2}r_{o1}+r_{o1}+r_{o2}=5.0\,\mathrm{M}\Omega+0.1\,\mathrm{M}\Omega=5.1\,\mathrm{M}\Omega$；上側 PMOS 疊接電流源的輸出電阻相同。
+$A_v=-g_m(5.1\mathrm M\parallel5.1\mathrm M)=-2\times10^{-3}\times2.55\times10^6=-5100$。\\
+\pt{結果} (D) 假設負載是理想電流源，(B) 是單顆電晶體的本質增益 $g_mr_o$。
+
+\sol{14}{(A) 44.7}
+$I_D=I_{SS}/2=0.2$ mA，$V_{OV}=\sqrt{2I_D/k_n}=0.447$ V，$g_m=2I_D/V_{OV}=0.894$ mA/V。
+$r_o=1/(\lambda I_D)=100$ k$\Omega$。電流鏡負載使單端輸出也能得到完整的差動增益：$|A_d|=g_m(r_{o2}\parallel r_{o4})=0.894\times50=44.7$。
+(B) 誤乘了 1/2（那是電阻負載單端輸出的情形）。
+
+\sol{15}{(A)(C)}
+(A) 正確：$A_{cm}\approx-R_D/(2R_{SS})$，$R_{SS}$ 越大，$|A_{cm}|$ 越小，CMRR 越高。
+(B) 錯誤：漏了係數 2，應為 $-R_D/(2R_{SS})$。
+(C) 正確：輸入電晶體飽和需 $V_D\ge V_G-V_t$，即 $V_{ICM}\le V_{DD}-I_DR_D+V_t$。
+(D) 錯誤：單端輸出的差動增益為 $\tfrac12g_mR_D$；$g_mR_D$ 是差動輸出的增益。
+
+\sol{16}{(D) $-13.3$}
+第一級負載是第二級的閘極，輸入電阻無限大，所以 $A_1=-g_{m1}R_{D1}=-20$。
+第二級：$A_2=\dfrac{g_{m2}(R_{S2}\parallel R_L)}{1+g_{m2}(R_{S2}\parallel R_L)}=\dfrac{4\cdot0.5}{1+2}=0.667$。
+總增益 $=-20\times0.667=-13.3$。(A) 把源極隨耦器的增益當成 1，(B) 忘記並聯 $R_L$。
+
+\sol{17}{(A)}
+$1+A\beta=11$。串聯混合使輸入電阻變大，並聯取樣使輸出電阻變小：
+$A_f=1000/11=90.9$，$R_{if}=10\mathrm k\times11=110$ k$\Omega$，$R_{of}=1\mathrm k/11=90.9\,\Omega$。
+(C) 用了理想近似 $1/\beta=100$，但本題的 $A\beta=10$ 不夠大，不能這樣近似。
+
+\sol{18}{(A)(B)(C)}
+(A) 正確：電壓取樣、電壓混合（series--shunt）能讓 $R_{in}$ 變大、$R_{out}$ 變小，正是電壓放大器需要的特性。
+(B) 正確：並聯混合降低輸入電阻，並聯取樣降低輸出電阻。
+(C) 正確：這是負回授的去敏性。
+(D) 錯誤：單極點時頻寬增為 $(1+A\beta)$ 倍、增益降為 $1/(1+A\beta)$，增益頻寬積不變。
+
+\sol{19}{(E) 30.6 MHz}
+$C_{in}=C_{gs}+C_{gd}(1+|A|)=50+10\times21=260$ fF；$f_H=\dfrac{1}{2\pi R_{sig}C_{in}}=\dfrac{1}{2\pi\cdot20\mathrm k\cdot260\mathrm f}=30.6$ MHz。
+(A) 沒有考慮米勒倍增（$C=60$ fF）。
+
+\sol{20}{(B)(C)}
+(A) 錯誤：應為 $C_{gd}(1+|A_v|)$，反相增益才會讓電容倍增。
+(B) 正確：CG 的輸入端沒有跨接在反相增益兩端的電容，不會產生米勒倍增。
+(C) 正確：$f_T=g_m/[2\pi(C_{gs}+C_{gd})]$。
+(D) 錯誤：源極退化降低了 $|A_v|$，米勒電容跟著變小，頻寬通常會變寬（以增益換頻寬）。
+
+\newpage
+\section*{三、工程數學 C（3005）逐題解析}
+
+\sol{1}{(B)(C)(D)}
+RREF：$R=\begin{bmatrix}1&2&0&3\\0&0&1&2\\0&0&0&0\end{bmatrix}$，$\operatorname{rank}A=2$，$\operatorname{nullity}=2$。
+(A) 錯誤：$x_4$ 是自由變數，例如 $\mathbf x=[-2\ 0\ -1\ 1]^T+[1\ 0\ 1\ 0]^T$ 也是解。
+(B) 正確：$\mathbf b=\mathbf a_1+\mathbf a_3$（$\mathbf a_i$ 為 $A$ 的第 $i$ 行）。
+(C) 正確：解集合 $=\mathbf x_p+N(A)$，$\dim N(A)=2$。
+(D) 正確：$A[1\,0\,1\,0]^T=\mathbf a_1+\mathbf a_3=\mathbf b$。
+
+\sol{2}{(B)(C)}
+列關係：$\mathbf r_3=\mathbf r_2-3\mathbf r_1$，所以 $N(A^T)=\operatorname{span}\{[3\ {-1}\ 1]^T\}$。
+(A) 錯誤：$\mathbf r_1-\mathbf r_2+\mathbf r_3=[-2\ -4\ 0\ -6]\ne\mathbf 0$。
+(B) 正確：$\dim N(A^T)=3-2=1$。
+(C) 正確：$\mathbf c\in\operatorname{col}(A)\iff\mathbf c\perp N(A^T)\iff3c_1-c_2+c_3=0$。
+(D) 錯誤：$\operatorname{rank}=2<3$。
+
+\sol{3}{(B)(D)}
+(A) 錯誤：$I^2=I$，但 $(2I)^2=4I\ne 2I$，對純量乘法不封閉。
+(B) 正確：反對稱矩陣對加法與純量乘法都封閉，也包含零矩陣。
+(C) 錯誤：不含零函數。
+(D) 正確：$p(1)-p'(1)=0$ 是線性條件，解集合是線性泛函的核。
+
+\sol{4}{(A)(B)(D)}
+(A) 正確：$\det(2A^{-1})=2^4/3=16/3$。
+(B) 正確：$\det(\operatorname{adj}A)=(\det A)^{n-1}=27$。
+(C) 錯誤：$\det(-A)=(-1)^4\cdot3=3$。
+(D) 正確：列交換變號，列相加不變，所以 $\det B=-3$。
+
+\sol{5}{(A)(C)(D)}
+以基底 $\{1,x,x^2\}$ 表示：$T(1)=1$，$T(x)=1+x$，$T(x^2)=2x+2x^2$，所以 $[T]=\begin{bmatrix}1&1&0\\0&1&2\\0&0&2\end{bmatrix}$。
+(A) 正確：$\det=2\ne0$。
+(B) 錯誤：特徵值 1 的代數重數為 2，但 $\operatorname{rank}([T]-I)=2$，幾何重數只有 1。
+(C) 正確：上三角矩陣的對角元素為 $1,1,2$。
+(D) 正確：$T(x^2)+T(x)=2x^2+3x+1$。
+
+\sol{6}{(C)(D)}
+$S=I+J$（$J$ 為全 1 矩陣），特徵值為 $4,1,1$。
+(A) 錯誤：$S-I=J$，秩為 1。
+(B) 錯誤：$\operatorname{tr}(S^5)=4^5+1+1=1026$。
+(C) 正確：$S^{-1}$ 的特徵值為 $1/4,1,1$。
+(D) 正確：實對稱矩陣可正交對角化。
+
+\sol{7}{(A)(D)}
+(A) 正確：$\int_{-1}^1x^3dx=0$。
+(B) 錯誤：$\|x\|^2=2/3$，所以 $\|x\|=\sqrt{2/3}$。
+(C) 錯誤：$x^2-\frac{\langle x^2,1\rangle}{\langle1,1\rangle}1-\frac{\langle x^2,x\rangle}{\langle x,x\rangle}x=x^2-\frac{2/3}{2}=x^2-\frac13$。
+(D) 正確：投影即上式被減去的部分 $=\frac13$。
+
+\sol{8}{(A)(C)(D)}
+$\bar t=1.5$，$\bar y=3$；$c_1=\frac{\sum(t-\bar t)(y-\bar y)}{\sum(t-\bar t)^2}=\frac55=1$，$c_0=\bar y-c_1\bar t=1.5$。
+$\mathbf r=[-0.5,\ 0.5,\ 0.5,\ -0.5]^T$。
+(A) 正確；(B) 錯誤（$c_0=1.5$）；(C) 正確：正規方程保證 $\mathbf r\perp\operatorname{col}(X)$，其中包含全 1 向量；(D) 正確：$\|\mathbf r\|^2=4(0.25)=1$。
+
+\sol{9}{(B)(D)}
+特徵多項式 $(\lambda-2)^2$，而 $N=A-2I=\begin{bmatrix}1&1\\-1&-1\end{bmatrix}\neq0$、$N^2=0$。
+(A) 錯誤：重根但只有一個獨立特徵向量（在 $\mathbb C$ 上也一樣）。
+(B) 正確：Jordan 形式即為所示矩陣。
+(C) 錯誤：$e^{At}=e^{2t}(I+Nt)=e^{2t}\begin{bmatrix}1+t&t\\-t&1-t\end{bmatrix}$，左下角應為 $-t$。
+(D) 正確：$A^{10}=(2I+N)^{10}=2^{10}I+10\cdot2^9N$（因 $N^2=0$）。
+
+\sol{10}{(A)(C)}
+(A) 正確：$(I-A)(I+A)=I-A^2=I$。
+(B) 錯誤：例如 $\begin{bmatrix}0&1\\0&0\end{bmatrix}$ 與零矩陣的特徵值相同，但不相似。
+(C) 正確：$\mathbf x^TA^TA\mathbf x=\|A\mathbf x\|^2\ge0$。
+(D) 錯誤：係數矩陣 $\begin{bmatrix}1&0&1\\1&1&0\\0&1&1\end{bmatrix}$ 的行列式為 $2\neq0$，所以三個向量線性獨立。
+
+\sol{11}{(B)(C)}
+這是 Bernoulli 方程（$n=2$），不是線性方程，(A) 錯誤。令 $v=1/y$，得 $v'-v/x=-x\Rightarrow(v/x)'=-1\Rightarrow v=-x^2+Cx$。由 $y(1)=1$ 得 $C=2$，所以 $y=\dfrac1{2x-x^2}$。
+(B) 正確；(C) 正確：分母在 $x=0,2$ 為零，含初值點的最大區間為 $(0,2)$；(D) 錯誤：$y(1/2)=1/0.75=4/3$。
+
+\sol{12}{(A)(B)}
+\pt{條件判讀} 外力頻率等於自然頻率 $2$，發生共振，試解要乘上 $t$，所以 (D) 錯誤。\\
+$y_p=-2t\cos2t$；代入初值得 $y=\sin2t-2t\cos2t$。
+(A) 正確：振幅隨 $t$ 線性成長。
+(B) 正確：$y(\pi/2)=0-\pi\cos\pi=\pi$。
+(C) 錯誤：$y(\pi)=0-2\pi=-2\pi$。
+
+\sol{13}{(A)(B)(C)}
+Cauchy--Euler 方程：$r(r-1)-3r+4=(r-2)^2=0$，重根，所以 $y=x^2(c_1+c_2\ln x)$。
+(A) 正確。
+(B) 正確：$W=x^2(2x\ln x+x)-2x\cdot x^2\ln x=x^3$。
+(C) 正確：$y(1)=0$，$y'(1)=2\cdot0+1=1$。
+(D) 錯誤：$x^2\to\infty$。
+
+\sol{14}{(A)(B)(D)}
+特徵值 $3$（特徵向量 $[1,1]^T$）與 $-1$（特徵向量 $[1,-1]^T$）。$\mathbf x(0)=2[1,1]^T+[1,-1]^T$，所以 $\mathbf x=2e^{3t}[1,1]^T+e^{-t}[1,-1]^T$。
+(A) 正確：特徵值一正一負，為鞍點。(B) 正確。(C) 錯誤：$x_2=2e^{3t}-e^{-t}$。(D) 正確：取 $\mathbf x(0)\parallel[1,-1]^T$。
+
+\sol{15}{(B)(C)}
+常數解滿足 $A\mathbf x_p=-[3,0]^T$，解得 $\mathbf x_p=[1,-2]^T$；驗算 $A\mathbf x_p=[-3,0]^T$。所以 (A) 給的 $[-1,2]^T$ 錯誤。
+(B) 正確：通解 $=$ 特解 $+$ 齊次解。
+(C) 正確：初值等於平衡點，解恆為常數。
+(D) 錯誤：$\mathbf x(0)-\mathbf x_p=[1,1]^T$，對應 $e^{3t}$ 模態，解發散。
+
+\sol{16}{(A)(B)(D)}
+代入級數：$(n+2)(n+1)a_{n+2}-na_n-a_n=0\Rightarrow a_{n+2}=a_n/(n+2)$，(A) 正確。
+$a_0=1$、$a_1=0$ 時，$a_{2k}=\frac1{2^kk!}$，即 $e^{x^2/2}$，(B) 正確。
+係數是多項式且沒有奇異點，收斂半徑為 $\infty$，(C) 錯誤。
+$a_3=a_1/3=1/3$，(D) 正確。
+
+\sol{17}{(E)}
+$p(x)=\frac{1}{2x}$、$q(x)=-\frac{1+x}{2x^2}$，$xp$ 與 $x^2q$ 在 $0$ 解析，所以 $x=0$ 是\emph{正則}奇異點，(A) 錯誤。
+指標方程 $2r(r-1)+r-1=(2r+1)(r-1)=0\Rightarrow r=1,-\tfrac12$，(B) 錯誤。
+兩根相差 $3/2$，不是整數，兩個 Frobenius 解都不含 $\ln x$，(C) 錯誤。
+遞迴式 $a_n[2(n+r)(n+r-1)+(n+r)-1]=a_{n-1}$；$r=1,n=1$ 時係數為 $5$，所以 $a_1=a_0/5$，(D) 錯誤。
+
+\sol{18}{(A)(B)(C)(D)}
+$s^2Y-1+Y=e^{-\pi s}\Rightarrow Y=\dfrac{1+e^{-\pi s}}{s^2+1}$，(C) 正確。
+$y=\sin t+u(t-\pi)\sin(t-\pi)=\sin t\,[1-u(t-\pi)]$，所以 $t>\pi$ 時 $y=0$，(A) 正確。
+$y(\pi^-)=\sin\pi=0=y(\pi^+)$，連續，(D) 正確。
+$y'(\pi^-)=\cos\pi=-1$、$y'(\pi^+)=0$，跳躍 $+1$，等於 $\delta$ 的強度，(B) 正確。
+
+\sol{19}{(A)(C)}
+$f$ 是偶函數，所以 $b_n=0$，(A) 正確。$a_0=\pi$，$a_n=\frac{2}{\pi n^2}[(-1)^n-1]$：$n$ 為奇數時 $a_n=-\frac4{\pi n^2}$，$n$ 為偶數時 $a_n=0$，所以 (D) 錯誤。
+週期延拓後連續，不會有 Gibbs 現象，(B) 錯誤。
+令 $x=0$：$0=\frac\pi2-\frac4\pi\sum\frac1{(2k-1)^2}$，得 $\sum\frac1{(2k-1)^2}=\frac{\pi^2}8$，(C) 正確。
+
+\sol{20}{(A)(B)(D)}
+分離變數得 $u=\sum b_ne^{-4n^2t}\sin nx$，由初值得 $b_1=3$、$b_3=-1$，所以 $u=3e^{-4t}\sin x-e^{-36t}\sin3x$。
+(A) 正確：$\sin\frac{3\pi}2=-1$，所以 $u(\pi/2,t)=3e^{-4t}+e^{-36t}$。(B) 正確。
+(C) 錯誤：衰減因子為 $e^{-4n^2t}$，漏了擴散係數 4。
+(D) 正確：絕熱邊界下熱量守恆，穩態為初值的平均：$\frac1\pi\int_0^\pi(3\sin x-\sin3x)dx=\frac1\pi(6-\frac23)=\frac{16}{3\pi}$。
+
+\newpage
+\section*{四、電磁學（3007）逐題解析}
+
+\sol{1}{(B) 1/2}
+\pt{條件判讀} 先檢查 $\nabla\times\mathbf F=(1-1,\,0-0,\,2x-2x)=\mathbf 0$，場是保守場，不必沿螺旋線積分。\\
+\pt{關鍵列式} 位勢 $\phi=x^2y+yz$；起點 $(1,0,0)$，終點 $(0,1,\tfrac12)$。\\
+\pt{結果} $\int=\phi(0,1,\tfrac12)-\phi(1,0,0)=\tfrac12$。
+
+\sol{2}{(C) $-(1-1/\sqrt2)Q$}
+用鏡像法得感應面電荷 $\rho_s=-\dfrac{Qd}{2\pi(\rho^2+d^2)^{3/2}}$。
+$Q_{ind}=\int_0^d\rho_s\,2\pi\rho\,d\rho=-Q\left[1-\dfrac{d}{\sqrt{d^2+d^2}}\right]=-(1-\tfrac1{\sqrt2})Q\approx-0.293Q$。
+(D) 是整個平面上的總感應電荷。
+
+\sol{3}{(B)}
+介面沒有自由電荷，所以 $\mathbf D$ 連續，(C) 錯誤；$D=Q/(4\pi r^2)$，$E=D/\epsilon$。
+以 $Q/(4\pi\epsilon_0)$ 為單位：$E(1\,\mathrm{cm}^+)=1/(6\cdot1^2)=0.167$；$E(2\,\mathrm{cm}^+)=1/(1\cdot2^2)=0.25$。
+最大值出現在 $r=2$ cm 的空氣側，(B) 正確。$E$ 在介面跳躍 6 倍，(D) 錯誤。這也是「介質層反而讓空氣層先崩潰」的典型陷阱。
+
+\sol{4}{(A) $\epsilon V_0/(3d)$}
+\pt{條件判讀} 兩層的 $\epsilon$ 相同，但 $\sigma$ 不同，穩態時由電流連續（$J$ 相同）決定電場分布，所以介面仍會累積電荷。選 (B) 是只看 $\epsilon$ 相同而判斷沒有電荷。\\
+\pt{關鍵列式} $J=\dfrac{V_0}{d/(2\sigma)+d/\sigma}=\dfrac{2\sigma V_0}{3d}$；$\rho_s=D_2-D_1=J\left(\dfrac{\epsilon}{\sigma}-\dfrac{\epsilon}{2\sigma}\right)=\dfrac{J\epsilon}{2\sigma}$。\\
+\pt{結果} $\rho_s=\dfrac{\epsilon V_0}{3d}$（電流沿 $+x$ 方向，取由 1 指向 2 的法向量）。
+
+\sol{5}{(C) $0.20V_0$}
+\pt{條件判讀} 三邊為零、頂邊為單一正弦，只需要一項：$x$ 方向取 $\sin(\pi x/a)$；$y=0$ 處為零，所以 $y$ 方向取 $\sinh$，不能用 $\cosh$。\\
+\pt{關鍵列式} $V=V_0\dfrac{\sinh(\pi y/a)}{\sinh\pi}\sin\dfrac{\pi x}{a}$。\\
+\pt{結果} $V(a/2,a/2)=V_0\sinh(\pi/2)/\sinh\pi=0.199V_0$。(B) 是誤用四邊平均值的結果。
+
+\sol{6}{(B) $9\mu_0I/(2\pi a)$}
+質心到每邊的距離 $h=a/(2\sqrt3)$；每邊在質心所張的半角為 $60^\circ$。
+有限長直導線：$B_1=\dfrac{\mu_0I}{4\pi h}(\sin60^\circ+\sin60^\circ)=\dfrac{\sqrt3\mu_0I}{4\pi h}=\dfrac{3\mu_0I}{2\pi a}$。三邊方向相同，相加得 $\dfrac{9\mu_0I}{2\pi a}$。
+(A) 只算了一邊。
+
+\sol{7}{(D) 5.6 mH}
+\pt{條件判讀} 材料分界面是 $r=c$ 的圓柱面，$\mathbf H$ 沿 $\hat\phi$ 方向為切向，安培定律給出的 $H=NI/(2\pi r)$ 與材料無關，$B$ 則依區域乘上不同的 $\mu$。\\
+\pt{關鍵列式} $\Phi=\dfrac{\mu_0NIh}{2\pi}\left[\mu_r\ln\dfrac ca+\ln\dfrac bc\right]$，$L=N\Phi/I=\dfrac{\mu_0N^2h}{2\pi}(101\ln2)=8\times10^{-5}\times70.0$。\\
+\pt{結果} $L=5.60$ mH。(A) 是全空氣、(C) 是全部填滿磁性材料的結果。
+
+\sol{8}{(A) 0.52 T}
+$\mathcal R_c=\dfrac{0.4}{2000\mu_0(4\times10^{-4})}=3.98\times10^5$ A/Wb；$\mathcal R_g=\dfrac{10^{-3}}{\mu_0(4\times10^{-4})}=1.99\times10^6$ A/Wb。
+$B=\dfrac{NI}{(\mathcal R_c+\mathcal R_g)A}=\dfrac{500}{2.39\times10^6\cdot4\times10^{-4}}=0.524$ T。
+(B) 忽略了鐵心磁阻（$\mu_0NI/g$）；鐵心磁阻約佔總磁阻的 17\%，不能忽略。
+
+\sol{9}{(D) 5 $\mu$V；與 $I$ 同向}
+$\Phi=\dfrac{\mu_0Ia}{2\pi}\ln\dfrac{x+a}{x}$；$\mathcal E=-\dfrac{d\Phi}{dt}=\dfrac{\mu_0Ia^2v}{2\pi x(x+a)}=\dfrac{2\times10^{-7}\cdot10\cdot0.01\cdot5}{0.1\cdot0.2}=5\,\mu$V。
+\pt{方向} 線圈遠離導線，穿過線圈的磁通減少。依 Lenz 定律，感應電流要補回原方向的磁通，所以近側導線段的電流與 $I$ 同向（同向電流互相吸引，也與「阻止遠離」一致）。
+
+\sol{10}{(C) 888 MHz}
+$|J_c|=|J_d|\iff\sigma=\omega\epsilon\Rightarrow f=\dfrac{\sigma}{2\pi\epsilon_r\epsilon_0}=\dfrac{4}{2\pi\cdot81\cdot8.854\times10^{-12}}=888$ MHz。
+(A) 漏了 $2\pi$，(B) 多除了一次 $2\pi$。
+
+\sol{11}{(B) 72.2 $\mu$m}
+$\delta=1/\sqrt{\pi f\mu\sigma}=20.9\,\mu$m。功率按 $e^{-2z/\delta}$ 衰減：$e^{-2z/\delta}=10^{-3}\Rightarrow z=\dfrac{\delta\ln1000}{2}=3.45\delta=72.2\,\mu$m。
+(C) 把場振幅當成功率來算。
+
+\sol{12}{(C) 左旋圓極化}
+\pt{條件判讀} 先把相量還原成時域：$\mathbf E(0,t)=\mathrm{Re}[E_0(\hat x+j\hat y)e^{j\omega t}]=E_0(\hat x\cos\omega t-\hat y\sin\omega t)$。\\
+兩分量振幅相等、相差 $90^\circ$，是圓極化。$t$ 增加時向量由 $+\hat x$ 轉向 $-\hat y$；拇指指向 $+\hat z$ 時，右手四指的方向是 $\hat x\to\hat y$，兩者相反，所以是左旋（IEEE 定義）。
+
+\sol{13}{(A) 33.7°}
+平行極化的 Brewster 角：$\tan\theta_B=n_2/n_1=1/1.5\Rightarrow\theta_B=33.7^\circ$。它小於臨界角 $41.8^\circ$，所以確實存在。(C) 是由空氣入射玻璃時的 Brewster 角。
+
+\sol{14}{(D) $S=2.62$，$0.338\lambda$}
+$\Gamma=\dfrac{j50}{100+j50}=0.2+j0.4=0.447\angle63.4^\circ$；$S=\dfrac{1+0.447}{1-0.447}=2.62$。
+電壓最大點位於 $d_{\max}=\theta_\Gamma\lambda/(4\pi)=0.088\lambda$，最小點再往源端 $\lambda/4$：$d_{\min}=0.338\lambda$。(A) 是電壓\emph{最大點}的位置。
+
+\sol{15}{(B) 0.222 W}
+\pt{條件判讀} $R_g=Z_0$，源端匹配，沒有多次反射，所以線長不影響結果，(D) 錯誤。\\
+$V^+=V_g/2=5$ V，$\Gamma_L=1/3$；$P_L=\dfrac{|V^+|^2}{2Z_0}(1-|\Gamma_L|^2)=\dfrac{25}{100}\cdot\dfrac89=0.222$ W。
+(A) 是負載匹配時的最大功率。
+
+\sol{16}{(D) 7.33 V}
+$V_1^+=9\cdot\dfrac{50}{75}=6$ V；$\Gamma_L=\dfrac{100-50}{150}=\dfrac13$，$\Gamma_g=\dfrac{25-50}{75}=-\dfrac13$。
+中點收到各波的時刻：$5$ ns（$+6$）、$15$ ns（$+2$）、$25$ ns（$-\frac23$）、$35$ ns（$-\frac29$）$\cdots$\\
+$t=27$ ns 時已收到前三個波：$6+2-0.667=7.33$ V。(C) 是 $t\to\infty$ 的穩態值，(B) 是 $15$--$25$ ns 之間的值。
+
+\sol{17}{(A) $\lambda/8$}
+需要並聯 $y_s=-j1$。短路短截線的 $y_s=-j\cot\beta\ell$，由 $\cot\beta\ell=1$ 得 $\beta\ell=\pi/4$，$\ell=\lambda/8$。
+(B) 是開路短截線（$y_s=j\tan\beta\ell$）的答案。
+
+\sol{18}{(C) 499 $\Omega$}
+$f_{c,10}=c/(2a)=6.56$ GHz（$\mathrm{TE}_{20}$ 為 13.1 GHz、$\mathrm{TE}_{01}$ 為 14.8 GHz，10 GHz 下為單模）。
+$Z_{TE}=\dfrac{\eta_0}{\sqrt{1-(f_c/f)^2}}=\dfrac{377}{0.755}=499\,\Omega$。(B) 誤用了 TM 模的公式 $\eta_0\sqrt{1-(f_c/f)^2}$。
+
+\sol{19}{(C) 50.8 dB}
+\pt{條件判讀} $f_{c,10}=c/(2a)=7.5$ GHz $>5$ GHz，模態在截止以下，是消逝波；即使導體理想，場仍會指數衰減，所以 (A) 錯誤。\\
+$\alpha=\dfrac{\pi}{a}\sqrt{1-(f/f_c)^2}=157.1\times0.745=117.0$ Np/m；$\alpha z=5.85$ Np；$20\log_{10}e^{-5.85}=-50.8$ dB。
+(B) 對場振幅誤用了 $10\log$。
+
+\sol{20}{(B) 4.71 GHz；三重簡併}
+正立方體 $a=b=d$，最低共振的 $(m,n,p)$ 必須恰有一個指標為 0，另兩個為 1：$\mathrm{TE}_{101}$、$\mathrm{TE}_{011}$（$p\ne0$）以及 $\mathrm{TM}_{110}$（TM 模可以 $p=0$）。三者頻率相同。
+$f=\dfrac{c}{2\sqrt{\epsilon_r}}\sqrt{\dfrac1{a^2}+\dfrac1{a^2}}=\dfrac{7.07\,\mathrm{GHz}}{1.5}=4.71$ GHz。(A) 漏了 $\sqrt{\epsilon_r}$。
+
+\newpage
+\input{appendix.tex}
+\end{document}

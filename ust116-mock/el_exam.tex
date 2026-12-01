@@ -1,0 +1,326 @@
+% ===================== 電子學（3001）作答卷 =====================
+\setcounter{qno}{0}
+\begin{center}
+{\Large\bfseries 台灣聯合大學系統 116 學年度碩士班招生考試【全真猜題模擬考・非官方】}\\[4pt]
+{\large 類組：電機類\qquad 科目：電子學（3001）\qquad 模擬節次：第一節}
+\end{center}
+\noindent\rule{\linewidth}{0.8pt}
+\begin{itemize}[leftmargin=1.5em,itemsep=0pt]
+\item 考試時間 100 分鐘（模擬第一節 8:00--9:40）。本科\textbf{可使用電子計算器}（不限廠牌型號，不得以手機、平板替代）。
+\item 本試題共 20 題，每題 5 分，合計 100 分；均為選擇題，請將答案畫記於答案卡。
+\item 標示「單選」者僅一個正確答案；標示「複選」者可能有一個或多個正確答案，\textbf{全對才給分}，答錯不倒扣。
+\item 除題目另有說明外：室溫熱電壓 $V_T=25\,\mathrm{mV}$；BJT 導通時 $V_{BE}=0.7\,\mathrm{V}$；二極體導通壓降 $0.7\,\mathrm{V}$；MOSFET 飽和區 $i_D=\tfrac12 k_n(v_{GS}-V_t)^2$。
+\end{itemize}
+\noindent\rule{\linewidth}{0.4pt}
+
+\begin{q}[（單選）]
+下圖為以理想運算放大器（ideal op amp）構成之差動放大器（difference amplifier），其中 $R_1=R_3=10\,\mathrm{k}\Omega$、$R_2=100\,\mathrm{k}\Omega$，但 $R_4$ 因元件誤差實際為 $99\,\mathrm{k}\Omega$。此電路之共模拒斥比（CMRR）最接近：
+\begin{center}
+\begin{circuitikz}[scale=0.9,transform shape]
+\draw (0,0) node[op amp](OA){};
+\draw (OA.-) -- ++(-0.6,0) coordinate(nm) to[R,l_=$R_1$,-o] ++(-2.4,0) node[left]{$v_1$};
+\draw (nm) -- ++(0,1.3) coordinate(t) to[R,l=$R_2$] (t -| OA.out) -- (OA.out);
+\draw (OA.+) -- ++(-0.6,0) coordinate(pm) to[R,l=$R_3$,-o] ++(-2.4,0) node[left]{$v_2$};
+\draw (pm) to[R,l_=$R_4$] ++(0,-1.8) node[ground]{};
+\draw (OA.out) to[short,-o] ++(0.8,0) node[right]{$v_O$};
+\end{circuitikz}
+\end{center}
+\opts{$40.0\,$dB}{$60.7\,$dB}{$66.8\,$dB}{$80.0\,$dB}\par (E)~$\infty$（理想 op amp 使 CMRR 無限大）
+\end{q}
+\work
+
+\begin{q}[（複選）]
+關於運算放大器之非理想特性，下列敘述哪些正確？
+\begin{choices}
+\item 開迴路增益 $A_0=1000$（頻率無關）之 op amp 接成標稱增益為 $10$ 的非反相放大器（$\beta=0.1$），實際閉迴路增益約為 $9.90$。
+\item 迴轉率（slew rate）為 $0.5\,\mathrm{V/\mu s}$ 時，若要輸出峰值 $10\,\mathrm{V}$ 的正弦波而不失真，最高頻率（full-power bandwidth）約為 $7.96\,\mathrm{kHz}$。
+\item 增益頻寬積（GBW）為 $1\,\mathrm{MHz}$ 之單極點 op amp，接成閉迴路增益 $10$ 的非反相放大器，其 $3\,$dB 頻寬約為 $100\,\mathrm{kHz}$。
+\item 輸入抵補電壓（input offset voltage）$V_{OS}=1\,\mathrm{mV}$ 時，上述增益 $10$ 之非反相放大器的輸出直流抵補約為 $1\,\mathrm{mV}$。
+\item 以上皆非。
+\end{choices}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖電路中，二極體採定電壓降模型（導通時 $0.7\,\mathrm{V}$，截止時開路）。流經 $D_1$ 的電流 $I_{D1}$ 為：
+\begin{center}
+\begin{circuitikz}[scale=0.9,transform shape]
+\draw (0,2) node[left]{$+5\,\mathrm{V}$} to[R,l=$5\,\mathrm{k}\Omega$,o-] (3,2) coordinate(P) to[D*,l=$D_2$] (5.5,2) -- (5.5,0) coordinate(O);
+\draw (0,0) node[left]{$+2\,\mathrm{V}$} to[short,o-] (3,0) to[D*,l_=$D_1$] (O);
+\draw (O) to[R,l=$10\,\mathrm{k}\Omega$,-o] (5.5,-2.4) node[below]{$-10\,\mathrm{V}$};
+\draw (O) to[short,*-o] (7,0) node[right]{$v_O$};
+\node[above] at (P) {$P$};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $0$（$D_1$ 截止）&(B) $0.60\,\mathrm{mA}$&(C) $1.13\,\mathrm{mA}$&(D) $0.53\,\mathrm{mA}$&(E) $0.83\,\mathrm{mA}$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（複選）]
+一全波橋式整流器（bridge rectifier）由峰值 $V_{s,\mathrm{peak}}=12\,\mathrm{V}$、$60\,\mathrm{Hz}$ 的變壓器二次側供電，輸出端並接濾波電容 $C=1000\,\mathrm{\mu F}$ 與負載 $R=1\,\mathrm{k}\Omega$，每顆二極體導通壓降 $0.7\,\mathrm{V}$。下列敘述哪些正確？
+\begin{choices}
+\item 輸出電壓峰值約為 $10.6\,\mathrm{V}$。
+\item 漣波電壓峰對峰值約為 $0.088\,\mathrm{V}$。
+\item 每顆二極體所需承受之峰值逆向電壓（PIV）約為 $2V_{s,\mathrm{peak}}$。
+\item 輸出漣波的基本頻率為 $60\,\mathrm{Hz}$。
+\item 以上皆非。
+\end{choices}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+一矽二極體（$n=1$）經 $R=10\,\mathrm{k}\Omega$ 接至直流電源 $10.7\,\mathrm{V}$，二極體另一端接地。若在直流電源上串接一峰值 $1\,\mathrm{V}$ 的正弦小訊號，則二極體兩端交流電壓的峰值最接近：
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $2.49\,\mathrm{mV}$&(B) $0.25\,\mathrm{mV}$&(C) $25\,\mathrm{mV}$&(D) $100\,\mathrm{mV}$&(E) $0.7\,\mathrm{V}$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖 NMOS 之 $V_t=1\,\mathrm{V}$、$k_n=k_n'(W/L)=1\,\mathrm{mA/V^2}$，忽略通道長度調變。汲極電流 $I_D$ 最接近：
+\begin{center}
+\begin{circuitikz}[scale=0.9,transform shape]
+\draw (0,0) node[nmos](M){};
+\draw (M.D) to[R,l_={$R_D=6\,\mathrm{k}\Omega$}] ++(0,2.2) coordinate(top);
+\draw (M.S) to[R,l_={$R_S=1\,\mathrm{k}\Omega$}] ++(0,-2.2) coordinate(bot);
+\draw (M.G) -- ++(-1.2,0) coordinate(g);
+\draw (g) to[R,l={$R_1=600\,\mathrm{k}\Omega$}] (g |- top) -- (top);
+\draw (g) to[R,l_={$R_2=400\,\mathrm{k}\Omega$}] (g |- bot) -- (bot);
+\draw (top) -- ++(1.2,0) node[right]{$V_{DD}=10\,\mathrm{V}$};
+\draw (bot) node[ground]{};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $1.35\,\mathrm{mA}$&(B) $3.00\,\mathrm{mA}$&(C) $0.52\,\mathrm{mA}$&(D) $1.43\,\mathrm{mA}$&(E) $1.28\,\mathrm{mA}$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖共源極放大器（common-source amplifier）之 MOSFET 偏壓於飽和區，$g_m=2\,\mathrm{mA/V}$，$r_o\to\infty$，所有電容對訊號頻率視為短路。$R_D=10\,\mathrm{k}\Omega$、$R_L=10\,\mathrm{k}\Omega$、$R_{S1}=500\,\Omega$、$R_{S2}=2\,\mathrm{k}\Omega$，訊號源內阻可忽略。電壓增益 $v_o/v_i$ 為：
+\begin{center}
+\begin{circuitikz}[scale=0.85,transform shape]
+\draw (0,0) node[nmos](M){};
+\draw (M.D) to[R,l_=$R_D$] ++(0,2) node[vcc]{$V_{DD}$};
+\draw (M.D) to[short,*-] ++(1.0,0) to[C,l=$C_{C2}$] ++(1.6,0) coordinate(o) to[R,l=$R_L$] ++(0,-2.2) node[ground]{};
+\draw (o) to[short,*-o] ++(1,0) node[right]{$v_o$};
+\draw (M.S) to[R,l_=$R_{S1}$] ++(0,-1.6) coordinate(s2);
+\draw (s2) to[R,l_=$R_{S2}$,*-] ++(0,-1.6) node[ground]{};
+\draw (s2) -- ++(1.4,0) to[C,l=$C_S$] ++(0,-1.6) node[ground]{};
+\draw (M.G) to[C,l_=$C_{C1}$,-o] ++(-2,0) node[left]{$v_i$};
+\node[left] at ($(M.G)+(-0.3,-0.6)$) {\footnotesize（閘極偏壓電路省略）};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $-20$&(B) $-10$&(C) $-5$&(D) $-2.5$&(E) $+5$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（複選）]
+關於 MOSFET 單級放大器（CS、CG、CD 組態），下列敘述哪些正確？
+\begin{choices}
+\item 源極隨耦器（CD）在忽略 $r_o$ 與基體效應時，電壓增益小於 1，輸出電阻約為 $1/g_m$（與 $R_S$ 並聯）。
+\item 共閘極（CG）放大器的輸入電阻約為 $1/g_m$。
+\item 共源極放大器加入源極退化電阻（source degeneration）後，閘極端看入的輸入電阻會顯著增加。
+\item 考慮基體效應（body effect）時，源極隨耦器的電壓增益會下降。
+\item 以上皆非。
+\end{choices}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖為 BJT 共射極放大器，$\beta=100$，$V_{CC}=12\,\mathrm{V}$，$R_1=40\,\mathrm{k}\Omega$、$R_2=10\,\mathrm{k}\Omega$、$R_C=4\,\mathrm{k}\Omega$、$R_E=1\,\mathrm{k}\Omega$，$R_{sig}=1\,\mathrm{k}\Omega$、$R_L=4\,\mathrm{k}\Omega$，忽略 Early 效應。其直流工作點 $(I_C,\ V_{CE})$ 最接近：
+\begin{center}
+\begin{circuitikz}[scale=0.85,transform shape]
+\draw (0,0) node[npn](Q){};
+\draw (Q.C) to[R,l_=$R_C$] ++(0,2) coordinate(vc);
+\draw (Q.E) to[R,l_=$R_E$] ++(0,-2) coordinate(gnd);
+\draw (Q.E) to[short,*-] ++(1.0,0) to[C,l=$C_E$] ++(0,-2) -- (gnd);
+\draw (Q.B) -- ++(-1.5,0) coordinate(b);
+\draw (b) to[R,l=$R_1$] (b |- vc) -- (vc) -- ++(1.5,0) node[right]{$V_{CC}$};
+\draw (b) to[R,l_=$R_2$] (b |- gnd) -- (gnd) node[ground]{};
+\draw (b) to[C,l_=$C_{C1}$,*-] ++(-2,0) to[R,l_=$R_{sig}$] ++(-2,0) to[sV,l_=$v_{sig}$] ++(0,-2) node[ground]{};
+\draw (Q.C) to[short,*-] ++(0.8,0) to[C,l=$C_{C2}$] ++(2.4,0) coordinate(o) to[R,l=$R_L$] ++(0,-2) node[ground]{};
+\draw (o) to[short,*-o] ++(0.8,0) node[right]{$v_o$};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.31\linewidth}p{0.31\linewidth}p{0.31\linewidth}@{}}
+(A) $1.70\,\mathrm{mA},\ 3.50\,\mathrm{V}$ & (B) $1.56\,\mathrm{mA},\ 5.76\,\mathrm{V}$ & (C) $1.56\,\mathrm{mA},\ 4.19\,\mathrm{V}$\\
+(D) $2.40\,\mathrm{mA},\ 0.00\,\mathrm{V}$ & (E) 電晶體進入飽和區 &
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（單選，承上題）]
+所有電容對中頻訊號視為短路，中頻電壓增益 $v_o/v_{sig}$ 最接近：
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $-124.8$&(B) $-71.3$&(C) $-62.4$&(D) $-41.6$&(E) $-160$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（複選）]
+關於 BJT 電流鏡與電流源，下列敘述哪些正確？
+\begin{choices}
+\item 兩顆匹配 BJT 構成之基本電流鏡（$\beta=100$，忽略 Early 效應），$I_O/I_{REF}\approx 0.980$。
+\item Widlar 電流源中，輸出電流 $I_O$ 與參考電流 $I_{REF}$ 呈線性比例關係。
+\item 只要 Early 電壓 $V_A$ 為有限值，基本電流鏡的輸出電流就與輸出端電壓 $V_{CE}$ 完全無關。
+\item Wilson 電流鏡可將因有限 $\beta$ 造成的電流比誤差降至約 $2/\beta^2$ 的數量級。
+\item 以上皆非。
+\end{choices}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖射極隨耦器（emitter follower）中，BJT 之 $\beta=100$，偏壓於 $I_E=2\,\mathrm{mA}$，$R_{sig}=10\,\mathrm{k}\Omega$、$R_E=1\,\mathrm{k}\Omega$，忽略 $r_o$。由輸出端 $v_o$ 看入之輸出電阻 $R_o$ 最接近：
+\begin{center}
+\begin{circuitikz}[scale=0.85,transform shape]
+\draw (0,0) node[npn](Q){};
+\draw (Q.C) -- ++(0,0.8) node[vcc]{$V_{CC}$};
+\draw (Q.B) to[R,l_=$R_{sig}$] ++(-2.5,0) to[sV,l_=$v_{sig}$] ++(0,-2) node[ground]{};
+\draw (Q.E) to[R,l_=$R_E$,*-] ++(0,-2) node[vee]{$-V_{EE}$};
+\draw (Q.E) to[short,-o] ++(1.5,0) node[right]{$v_o$};
+\draw[->] ($(Q.E)+(1.4,0.4)$) -- ++(-0.6,0) node[above,pos=0]{$R_o$};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $12.5\,\Omega$&(B) $111.5\,\Omega$&(C) $1\,\mathrm{k}\Omega$&(D) $100\,\Omega$&(E) $1.01\,\mathrm{k}\Omega$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖為 NMOS 疊接放大器（cascode amplifier），負載為 PMOS 疊接電流源。所有電晶體偏壓於飽和區，且皆有 $g_m=2\,\mathrm{mA/V}$、$r_o=50\,\mathrm{k}\Omega$，忽略基體效應；$V_{B1}$、$V_{B2}$、$V_{B3}$ 為直流偏壓。小訊號電壓增益 $v_o/v_i$ 最接近：
+\begin{center}
+\begin{circuitikz}[scale=0.8,transform shape]
+\draw (0,0) node[nmos](M1){$M_1$};
+\draw (M1.D) -- ++(0,0.5) node[nmos,anchor=S](M2){$M_2$};
+\draw (M2.D) -- ++(0,0.6) coordinate(out) -- ++(0,0.4) node[pmos,anchor=D](M3){$M_3$};
+\draw (M3.S) -- ++(0,0.5) node[pmos,anchor=D](M4){$M_4$};
+\draw (M4.S) -- ++(0,0.4) node[vcc]{$V_{DD}$};
+\draw (M1.S) node[ground]{};
+\draw (M1.G) to[short,-o] ++(-0.8,0) node[left]{$v_i$};
+\draw (M2.G) -- ++(-0.6,0) node[left]{$V_{B1}$};
+\draw (M3.G) -- ++(-0.6,0) node[left]{$V_{B2}$};
+\draw (M4.G) -- ++(-0.6,0) node[left]{$V_{B3}$};
+\draw (out) to[short,*-o] ++(1.5,0) node[right]{$v_o$};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $-50$&(B) $-100$&(C) $-5100$&(D) $-10200$&(E) $-2550$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖 MOSFET 差動對以電流鏡為主動負載（active load），尾電流 $I_{SS}=0.4\,\mathrm{mA}$。$M_1$、$M_2$ 之 $k_n=2\,\mathrm{mA/V^2}$；所有電晶體之通道長度調變係數 $\lambda=0.05\,\mathrm{V^{-1}}$（$r_o=1/(\lambda I_D)$），且 $M_3$、$M_4$ 與 $M_1$、$M_2$ 的 $r_o$ 相同。差動輸入 $v_{id}=v_{i1}-v_{i2}$ 至單端輸出 $v_o$ 的增益 $|A_d|$ 最接近：
+\begin{center}
+\begin{circuitikz}[scale=0.8,transform shape]
+\draw (0,0) node[nmos](M1){$M_1$};
+\draw (3,0) node[nmos,xscale=-1](M2){};
+\node at (3.6,0.1) {$M_2$};
+\draw (M1.S) -- (M2.S) coordinate[midway](tail);
+\draw (tail) to[I,l=$I_{SS}$] ++(0,-2) node[ground]{};
+\draw (M1.D) -- ++(0,0.6) node[pmos,anchor=D,xscale=-1](M3){};
+\node at ($(M3)+(-0.6,0.1)$) {$M_3$};
+\draw (M2.D) -- ++(0,0.6) node[pmos,anchor=D](M4){};
+\node at ($(M4)+(0.6,0.1)$) {$M_4$};
+\draw (M3.S) -- ++(0,0.3) coordinate(t1);
+\draw (M4.S) -- ++(0,0.3) coordinate(t2);
+\draw (t1) -- (t2) coordinate[midway](vdd);
+\draw (vdd) node[vcc]{$V_{DD}$};
+\draw (M3.G) -- (M4.G) coordinate[midway](gg);
+\draw (gg) |- ($(M1.D)+(0,0.3)$) node[circ]{};
+\draw (M2.D) to[short,*-o] ++(1.3,0) node[right]{$v_o$};
+\draw (M1.G) to[short,-o] ++(-0.6,0) node[left]{$v_{i1}$};
+\draw (M2.G) to[short,-o] ++(0.6,0) node[right]{$v_{i2}$};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $44.7$&(B) $22.4$&(C) $89.4$&(D) $4.47$&(E) $63.2$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（複選）]
+考慮以電阻 $R_D$ 為負載的 MOSFET 差動對，尾電流源輸出電阻為 $R_{SS}$，兩側元件完全匹配，忽略 $r_o$。下列敘述哪些正確？
+\begin{choices}
+\item 增大 $R_{SS}$ 可提高共模拒斥比（CMRR）。
+\item 單端輸出時，共模增益約為 $A_{cm}\approx -R_D/R_{SS}$。
+\item 為使輸入電晶體維持飽和，最大輸入共模電壓約為 $V_{ICM,\max}=V_{DD}-I_DR_D+V_t$（$I_D=I_{SS}/2$）。
+\item 單端輸出的差動增益等於 $g_mR_D$。
+\item 以上皆非。
+\end{choices}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+下圖二級放大器中，$M_1$ 構成共源極級，$g_{m1}=1\,\mathrm{mA/V}$、$R_{D1}=20\,\mathrm{k}\Omega$；$M_2$ 構成源極隨耦器，$g_{m2}=4\,\mathrm{mA/V}$、$R_{S2}=1\,\mathrm{k}\Omega$，輸出經耦合電容接 $R_L=1\,\mathrm{k}\Omega$。忽略 $r_o$ 與基體效應，電容視為短路。總增益 $v_o/v_i$ 最接近：
+\begin{center}
+\begin{circuitikz}[scale=0.8,transform shape]
+\draw (0,0) node[nmos](M1){$M_1$};
+\draw (M1.S) node[ground]{};
+\draw (M1.G) to[short,-o] ++(-0.8,0) node[left]{$v_i$};
+\draw (M1.D) to[R,l_=$R_{D1}$] ++(0,2) coordinate(v1);
+\draw (M1.D) -- ++(1.6,0) coordinate(x) node[circ]{};
+\draw (x) ++(0.75,0) node[nmos,anchor=G](M2){$M_2$};
+\draw (M2.D) -- (M2.D |- v1) -- (v1) node[vcc]{$V_{DD}$};
+\draw (M2.S) to[R,l_=$R_{S2}$] ++(0,-1.8) node[ground]{};
+\draw (M2.S) to[C,*-] ++(2,0) coordinate(o) to[R,l=$R_L$] ++(0,-1.8) node[ground]{};
+\draw (o) to[short,*-o] ++(0.8,0) node[right]{$v_o$};
+\end{circuitikz}
+\end{center}
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $-20$&(B) $-16.0$&(C) $-10.0$&(D) $-13.3$&(E) $-6.7$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+一電壓放大器之開迴路增益 $A=1000\,\mathrm{V/V}$、輸入電阻 $R_i=10\,\mathrm{k}\Omega$、輸出電阻 $R_o=1\,\mathrm{k}\Omega$，施加回授因數 $\beta=0.01$ 的串聯－並聯（series--shunt）負回授（假設回授網路無負載效應）。閉迴路增益 $A_f$、輸入電阻 $R_{if}$、輸出電阻 $R_{of}$ 依序為：
+\begin{choices}
+\item $90.9\,\mathrm{V/V}$，$110\,\mathrm{k}\Omega$，$90.9\,\Omega$
+\item $90.9\,\mathrm{V/V}$，$0.91\,\mathrm{k}\Omega$，$11\,\mathrm{k}\Omega$
+\item $100\,\mathrm{V/V}$，$110\,\mathrm{k}\Omega$，$90.9\,\Omega$
+\item $1000\,\mathrm{V/V}$，$10\,\mathrm{k}\Omega$，$1\,\mathrm{k}\Omega$
+\item $90.9\,\mathrm{V/V}$，$110\,\mathrm{k}\Omega$，$11\,\mathrm{k}\Omega$
+\end{choices}
+\end{q}
+\work
+
+\begin{q}[（複選）]
+關於負回授放大器，下列敘述哪些正確？
+\begin{choices}
+\item 串聯－並聯（電壓取樣、電壓混合）回授最適合用來實現電壓放大器。
+\item 並聯－並聯（shunt--shunt）回授會同時降低輸入電阻與輸出電阻。
+\item 負回授可降低增益對元件參數的敏感度：$\dfrac{dA_f}{A_f}=\dfrac{1}{1+A\beta}\dfrac{dA}{A}$。
+\item 對單極點放大器施加負回授，會使增益頻寬積下降為原來的 $1/(1+A\beta)$。
+\item 以上皆非。
+\end{choices}
+\end{q}
+\work
+
+\begin{q}[（單選）]
+一共源極放大器由內阻 $R_{sig}=20\,\mathrm{k}\Omega$ 的訊號源驅動，$C_{gs}=50\,\mathrm{fF}$、$C_{gd}=10\,\mathrm{fF}$，閘極到汲極的中頻增益為 $-20\,\mathrm{V/V}$。忽略輸出端極點，利用米勒近似（Miller approximation），高頻 $3\,$dB 頻率 $f_H$ 最接近：
+\par\begin{tabular}{@{}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}p{0.18\linewidth}@{}}
+(A) $132.6\,\mathrm{MHz}$&(B) $66.3\,\mathrm{MHz}$&(C) $15.3\,\mathrm{MHz}$&(D) $6.1\,\mathrm{MHz}$&(E) $30.6\,\mathrm{MHz}$
+\end{tabular}
+\end{q}
+\work
+
+\begin{q}[（複選）]
+關於放大器頻率響應，下列敘述哪些正確？
+\begin{choices}
+\item 共源極放大器的米勒等效輸入電容為 $C_{gs}+C_{gd}(1-|A_v|)$。
+\item 共閘極放大器的輸入端沒有米勒倍增效應，因此通常比共源極放大器有更寬的頻寬。
+\item MOSFET 的單位增益頻率約為 $f_T\approx g_m/[2\pi(C_{gs}+C_{gd})]$。
+\item 在共源極放大器加入源極退化電阻會使頻寬變窄。
+\item 以上皆非。
+\end{choices}
+\end{q}
+\work
+\label{EL-end}
+\begin{center}\textbf{—— 電子學 試題結束 ——}\end{center}
