@@ -7,6 +7,7 @@
   --orig-dirs sample_pic_penny sample_pic_dime   原專案儲存的 coin 截圖 (penny 目錄名含 'penny')
   --dumps dump1.bin dump2.bin                    FPGA sw_dump=1 時 UART 傾印的特徵 (推薦: 與硬體完全一致)
   --synthetic N                                  產生 N 張合成資料 (僅供示範/模擬)
+  --sav penny_or_dime_model.sav                  直接匯出原專題已訓練好的模型 (不重新訓練)
 
 用法:  python3 tools/train_mlp.py --synthetic 400 --out mem
 """
@@ -66,7 +67,18 @@ def main():
     ap.add_argument("--hidden", type=int, default=cm.H_DEFAULT)
     ap.add_argument("--out", default="mem")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--sav", help="原專題的 penny_or_dime_model.sav")
     a = ap.parse_args()
+    if a.sav:
+        try:
+            clf = pickle.load(open(a.sav, "rb"))
+        except Exception:
+            clf = pickle.load(open(a.sav, "rb"), encoding="latin1")   # Python 2 產生的 pickle
+        print("classes:", list(clf.classes_), " hidden:", clf.coefs_[0].shape[1])
+        q = cm.quantize(clf); os.makedirs(a.out, exist_ok=True); cm.write_mem(q, a.out)
+        if clf.coefs_[0].shape[1] != cm.H_DEFAULT:
+            print(f"注意: 隱藏層 {clf.coefs_[0].shape[1]} 個, 合成時請設定 parameter H")
+        print(f"wrote {a.out}/w1.mem b1.mem w2.mem b2.mem"); return
     X, y = [], []
     for fn, arg in ((load_orig, a.orig_dirs), (load_dumps, a.dumps)):
         if arg:

@@ -10,7 +10,7 @@
 module tb;
     localparam W = 320, H = 240;
     reg clk = 0;  always #5 clk = ~clk;        // "1 MHz" (縮放)
-    reg pclk = 0; always #2 pclk = ~pclk;
+    reg pclk = 0; always #0.8 pclk = ~pclk;        // 影格 = 263*784*1.6ns ≈ 330 us = 33 ms (縮放後 30 fps)
     reg rst_btn = 1, b_start = 0, b_reset = 0, b_quit = 0;
 
     // ---------------- 相機模型 ----------------
@@ -42,7 +42,7 @@ module tb;
     coin_sorter_top #(
         .CLK_HZ(1_000_000), .PCLK_HZ(2_000_000), .BAUD(100_000), .I2C_HZ(50_000),
         .CROP_X0(40), .CROP_X1(280), .CROP_Y0(20), .CROP_Y1(220),
-        .SNAP_MS(100), .T_PAN_MS(20), .T_TILT_MS(50), .T_UP_MS(20), .DEBOUNCE_MS(1)
+        .DEBOUNCE_MS(1)
     ) dut (
         .clk(clk), .rst_btn(rst_btn), .btn_start(b_start), .btn_reset(b_reset), .btn_quit(b_quit),
         .sw_dump(1'b0), .sw_label(2'd0),
@@ -51,6 +51,10 @@ module tb;
         .feeder_pwm(feeder), .pca_scl(pca_scl), .pca_sda(pca_sda), .pan_pwm(pan_pwm), .tilt_pwm(tilt_pwm),
         .vga_r(vr), .vga_g(vg), .vga_b(vb), .vga_hs(hs), .vga_vs(vsy), .uart_txd(txd), .led(led));
 
+`ifdef ORIG_TIMING   // 原專題時序: 固定 0.2/0.5/0.2 s, 每 350 ms 才採計一張 (模擬 picamera 拍照)
+    defparam dut.FAST = 0;
+    defparam dut.SNAP_MS = 350;
+`endif
     // ---------------- PCA9685 I2C 解碼 ----------------
     reg [7:0] sh; integer nb, bc; reg [7:0] rega, regd; reg in_tx;
     reg [7:0] pca_regs [0:255];
@@ -58,7 +62,7 @@ module tb;
     always @(posedge pca_sda) if (pca_scl && in_tx) begin
         in_tx = 0;
         pca_regs[rega] = regd;
-        if (rega == 8'h00 || rega == 8'hFE) $display("[%0t] PCA9685 init  reg %02h <= %02h", $time, rega, regd);
+        if (rega == 8'h00 || rega == 8'hFE || rega == 8'h01) $display("[%0t] PCA9685 init  reg %02h <= %02h", $time, rega, regd);
         if (rega == 8'h08 || rega == 8'h0C || rega == 8'h09 || rega == 8'h0D)
             if (rega == 8'h0D || rega == 8'h09)
                 $display("[%0t] PCA9685 ch%0d OFF = %0d", $time, (rega == 8'h0D),
@@ -75,6 +79,8 @@ module tb;
 
     // ---------------- 機構模型 + 測試流程 ----------------
     integer coin_seq [0:3]; integer ci, spin_ms;
+    integer now_ms = 0, t_land = 0, t_cyc0 = 0;
+    always @(posedge clk) if (dut.u_ctrl.tick) now_ms = now_ms + 1;
     initial begin coin_seq[0] = 1; coin_seq[1] = 2; coin_seq[2] = 3; coin_seq[3] = 4; end
     task press(input integer which); begin       // 0 start 1 reset 2 quit
         case (which) 0: b_start = 1; 1: b_reset = 1; default: b_quit = 1; endcase
@@ -106,16 +112,19 @@ module tb;
         $display("[%0t] START pressed, state=%0d", $time, dut.state);
         for (ci = 0; ci < 4; ci = ci + 1) begin
             // feeder 轉動一段時間後硬幣滑到平台
+            wait (dut.state == 1);                       // 手臂回到原位、S_SPIN
             spin_ms = 0;
             while (spin_ms < 30) begin @(posedge clk); if (dut.spin && dut.u_ctrl.tick) spin_ms = spin_ms + 1; end
-            cur_frame = coin_seq[ci];
+            cur_frame = coin_seq[ci]; t_land = now_ms;
             $display("[%0t] coin #%0d (%s) lands on platform", $time, ci,
                      ci==0 ? "penny" : ci==1 ? "nickel" : ci==2 ? "dime" : "quarter");
             wait (dut.tilt == 8'd120);
-            $display("[%0t] arm dumps coin: pan=%0d tilt=%0d  counts P=%0d N=%0d D=%0d Q=%0d total=%0d c",
-                     $time, dut.pan, dut.tilt, dut.np, dut.nn, dut.nd, dut.nq, dut.total);
+            $display("[%0t] arm dumps coin: pan=%0d tilt=%0d  counts P=%0d N=%0d D=%0d Q=%0d total=%0d c  (落下->傾倒 %0d ms)",
+                     $time, dut.pan, dut.tilt, dut.np, dut.nn, dut.nd, dut.nq, dut.total, now_ms - t_land);
+            t_cyc0 = now_ms;
             cur_frame = 0;
-            wait (dut.pan == 8'd90);
+            wait (dut.state == 1);
+            $display("        手臂回到原位, 倒幣週期 %0d ms; 每枚總計 %0d ms", now_ms - t_cyc0, now_ms - t_land);
         end
         wait (dut.spin);
         #(30_000*10);
@@ -128,7 +137,8 @@ module tb;
         $display("VGA frame written to vga_frame.ppm");
         press(2);
         #(5_000*10);
-        if (dut.state != 8 || dut.spin != 0 || dut.pan != 90 || dut.tilt != 20) begin
+        #(20_000*10);
+        if (dut.state != 8 || dut.spin != 0 || dut.pan != 90 || dut.tilt != 20 || !dut.u_pca.off_done) begin
             $display("FAIL: quit did not halt safely"); errors = errors + 1;
         end
         press(1);

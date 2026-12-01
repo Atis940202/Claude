@@ -82,9 +82,12 @@ def l2(hcounts):
     return h / n if n else h
 
 # ------------------------------------------------------------------ MLP
+def is_penny_label(c):
+    """原程式標籤: PENNY_TYPE = 1, DIME_TYPE = 3；本工具: 'penny' / 'silver'"""
+    return str(c).lower() == "penny" or str(c) == "1"
+
 def positive_is_penny(clf):
-    cls = [str(c).lower() for c in clf.classes_]
-    return "penny" in cls[1] or cls[1] in ("1", "true")
+    return is_penny_label(clf.classes_[1])
 
 def quantize(clf, frac=FRAC):
     W1 = clf.coefs_[0].T.astype(np.float64)        # (H,512)

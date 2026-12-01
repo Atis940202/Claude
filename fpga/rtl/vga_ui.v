@@ -1,11 +1,10 @@
 // =====================================================================
 // vga_ui.v  -  取代 PiTFT (320x240, pygame) 畫面
-//   以 640x480@60Hz VGA 輸出，邏輯座標 320x240 放大 2 倍，版面與原 pygame 相同:
-//     "Penny: %d"   (80,40)     "Dime: %d"    (240,40)
-//     "Nickel: %d"  (80,80)     "Quarter: %d" (240,80)
-//     "$ %.2f"      (160,120)  大字
-//     start (40,220)   reset (160,220)   quit (280,220)   <- 對應板上三顆按鈕
-//   文字以中心點對齊 (pygame: text.get_rect(center=pos))
+//   以 640x480@60Hz VGA 輸出，邏輯座標 320x240 放大 2 倍，版面與原 draw() 相同:
+//     "Penny: %d"   topleft (40,10)     "Dime: %d"    topleft (160,10)
+//     "Nickel: %d"  topleft (40,30)     "Quarter: %d" topleft (160,30)
+//     "$ %.2f"      center (160,120)  (my_font_big, 100 pt -> 4 倍字)
+//     start / reset / quit  center (40,220) (160,220) (280,220)  <- 板上三顆按鈕
 // =====================================================================
 `timescale 1ns/1ps
 
@@ -71,16 +70,17 @@ module vga_ui #(
     wire [8:0] lx = hc[9:1];
     wire [8:0] ly = vc[9:1];
 
-    // 依 y 區段與 x 選行
-    reg [2:0] id; reg vis_line; reg [8:0] ccx, y0; reg big;
+    // 依 y 區段與 x 選行; left=1 為 topleft 對齊, 否則中心對齊; sc = 放大位移 (0: 8x16, 2: 32x64)
+    reg [2:0] id; reg vis_line; reg [8:0] ax, y0; reg left; reg [1:0] sc;
     always @* begin
-        vis_line = 1'b1; big = 1'b0; id = 0; ccx = 0; y0 = 0;
-        if      (ly >= 32  && ly < 48)  begin id = (lx < 160) ? 3'd0 : 3'd1; ccx = (lx < 160) ? 9'd80 : 9'd240; y0 = 32; end
-        else if (ly >= 72  && ly < 88)  begin id = (lx < 160) ? 3'd2 : 3'd3; ccx = (lx < 160) ? 9'd80 : 9'd240; y0 = 72; end
-        else if (ly >= 104 && ly < 136) begin id = 3'd4; ccx = 160; y0 = 104; big = 1'b1; end
+        vis_line = 1'b1; left = 1'b1; sc = 2'd0; id = 0; ax = 0; y0 = 0;
+        if      (ly >= 12  && ly < 28)  begin id = (lx < 160) ? 3'd0 : 3'd1; ax = (lx < 160) ? 9'd40 : 9'd160; y0 = 12; end
+        else if (ly >= 32  && ly < 48)  begin id = (lx < 160) ? 3'd2 : 3'd3; ax = (lx < 160) ? 9'd40 : 9'd160; y0 = 32; end
+        else if (ly >= 88  && ly < 152) begin id = 3'd4; ax = 160; y0 = 88; left = 1'b0; sc = 2'd2; end
         else if (ly >= 212 && ly < 228) begin
-            id  = (lx < 106) ? 3'd5 : (lx < 212) ? 3'd6 : 3'd7;
-            ccx = (lx < 106) ? 9'd40 : (lx < 212) ? 9'd160 : 9'd280; y0 = 212; end
+            left = 1'b0;
+            id = (lx < 106) ? 3'd5 : (lx < 212) ? 3'd6 : 3'd7;
+            ax = (lx < 106) ? 9'd40 : (lx < 212) ? 9'd160 : 9'd280; y0 = 212; end
         else vis_line = 1'b0;
     end
 
@@ -94,12 +94,12 @@ module vga_ui #(
     wire [4:0] slen = (id >= 5) ? llen(id) :
                       (id == 4) ? 2 + nd + 1 :       // "$ " + 整數(nd-2) + "." + 2
                                   llen(id) + nd;
-    wire [3:0] cw_sh = big ? 4'd4 : 4'd3;            // 字寬 16 或 8 (邏輯像素)
-    wire signed [10:0] sx  = $signed({2'b0, ccx}) - $signed({1'b0, slen, 3'b0} << (big ? 1 : 0)) / 2;
-    wire signed [10:0] rel = $signed({2'b0, lx}) - sx;
-    wire [5:0] ci   = rel >>> cw_sh;
-    wire [2:0] gcol = big ? rel[3:1] : rel[2:0];
-    wire [3:0] grow = big ? ((ly - y0) >> 1) : (ly - y0);
+    wire [10:0] pxw = {6'd0, slen} << (3 + sc);      // 字串寬 (邏輯像素)
+    wire signed [11:0] sx  = left ? $signed({3'b0, ax}) : $signed({3'b0, ax}) - $signed({1'b0, pxw} >> 1);
+    wire signed [11:0] rel = $signed({3'b0, lx}) - sx;
+    wire [5:0] ci   = rel >>> (3 + sc);
+    wire [2:0] gcol = rel >>> sc;
+    wire [3:0] grow = (ly - y0) >> sc;
 
     reg [7:0] ch;
     always @* begin

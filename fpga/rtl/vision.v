@@ -146,10 +146,29 @@ module coin_geometry #(
 endmodule
 
 // --------------------------------------------------------------------
+// tdp_ram: 真雙埠 RAM (直方圖 ping-pong 兩個 512-bin 緩衝 = 1024 x 16)
+// --------------------------------------------------------------------
+module tdp_ram #(parameter AW = 10, parameter DW = 16)(
+    input  wire          clk,
+    input  wire [AW-1:0] addr_a, input wire we_a, input wire [DW-1:0] din_a, output reg [DW-1:0] dout_a,
+    input  wire [AW-1:0] addr_b, input wire we_b, input wire [DW-1:0] din_b, output reg [DW-1:0] dout_b);
+    reg [DW-1:0] mem [0:(1<<AW)-1];
+    integer k; initial for (k = 0; k < (1<<AW); k = k + 1) mem[k] = 0;
+    always @(posedge clk) begin if (we_a) mem[addr_a] <= din_a; dout_a <= mem[addr_a]; end
+    always @(posedge clk) begin if (we_b) mem[addr_b] <= din_b; dout_b <= mem[addr_b]; end
+endmodule
+
+// --------------------------------------------------------------------
 // color_mlp: 取代 get_hist() + model_penny_or_dime.predict()
-//   hist = cv2.calcHist([img],[0,1,2],mask,[8,8,8],[0,256]*3) ; normalize(L2) ; flatten
+//   原程式: crop = img[y-r:y+r, x-r:x+r] ; 圓形遮罩半徑 r ;
+//           cv2.calcHist([crop],[0,1,2],m,[8,8,8],[0,256]*3) ; cv2.normalize (L2) ; flatten
 //   index = B3*64 + G3*8 + R3  (OpenCV BGR 順序)
-//   MLP: 512 -> H (ReLU) -> 1 (logistic) ; 權重由 tools/export_mlp.py 產生
+//   MLP: 512 -> H (ReLU) -> 1 (logistic) ; 權重由 tools/train_mlp.py 產生
+//
+//   加速設計 (每張影格都出一筆結果):
+//     * 兩個直方圖緩衝 ping-pong: 影格 k 累積到緩衝 A 的同時, 處理器對緩衝 B
+//       (影格 k-1) 做 L2 + MLP + 清除 (約 55k 週期 << 一張影格)
+//     * 遮罩用上一張影格的幾何結果 (mask_ld), 硬幣是否移動由 vision_core 檢查
 // --------------------------------------------------------------------
 module color_mlp #(
     parameter H       = 100,          // sklearn 預設 hidden_layer_sizes=(100,)
@@ -164,17 +183,21 @@ module color_mlp #(
     input  wire        pix_valid, input wire [9:0] x, input wire [9:0] y,
     input  wire [4:0]  r, input wire [5:0] g, input wire [4:0] b,
     input  wire        frame_end,
-    input  wire        arm,                    // 下一張影格開始累積直方圖
+    input  wire        mask_ld,                // 載入下一張影格的遮罩 (上一張的幾何)
     input  wire [9:0]  cx, input wire [9:0] cy, input wire [17:0] area,
     input  wire        dump_en,                // 1 = 每次分類後經 UART 傾印 512 bin 特徵
     input  wire [7:0]  dump_tag,
-    input  wire [11:0] dump_rq4,               // 目前硬幣半徑 (1/16 px) -> 傾印供校正
-    output reg         done,
+    input  wire [11:0] dump_rq4,               // 正在處理的緩衝之半徑 (校正用)
+    input  wire        dump_ok,                // 正在處理的緩衝: 有硬幣且靜止才傾印
+    output wire        proc_buf,
+    output reg         filled,                 // 一張影格的直方圖累積完成 (frame_end 時)
+    output reg         filled_buf,
+    output reg         done,                   // 某緩衝處理完成
+    output reg         done_buf,
     output reg         is_penny,
     output reg signed [47:0] logit,
     output wire        dump_tx);
-    // ---- 記憶體 ----
-    reg [15:0]        hist [0:511];
+    // ---- 權重 ----
     reg signed [7:0]  w1 [0:H*512-1];
     reg signed [31:0] b1 [0:H-1];
     reg signed [15:0] w2 [0:H-1];
@@ -183,7 +206,6 @@ module color_mlp #(
         $readmemh(W1_FILE, w1); $readmemh(B1_FILE, b1);
         $readmemh(W2_FILE, w2); $readmemh(B2_FILE, b2);
     end
-    integer k; initial for (k = 0; k < 512; k = k + 1) hist[k] = 0;
 
     // ---- 遮罩: (dx^2+dy^2)*355 <= area*113  (半徑^2 = area/pi) ----
     reg [9:0] mcx, mcy; reg [17:0] marea;
@@ -193,127 +215,135 @@ module color_mlp #(
     wire in_mask = (d2*355) <= (marea*113);
     wire [8:0] bin_idx = {b[4:2], g[5:3], r[4:2]};
 
-    localparam C_IDLE=0, C_ACC=1, C_NORM=2, C_NSQ=3, C_MLP=4, C_DIV=5, C_ACT=6,
-               C_FIN=7, C_DUMP=8, C_CLR=9;
+    // ---- 直方圖 RAM: A 埠 = 累積 (讀-改-寫), B 埠 = 處理器 ----
+    reg  [1:0] clean, full;
+    reg        abuf, acc_on, pbuf;
+    assign proc_buf = pbuf;
+    reg        acc_wr; reg [9:0] acc_addr;
+    wire [15:0] douta, doutb;
+    wire [9:0] addr_a = acc_wr ? acc_addr : {abuf, bin_idx};
+    reg  [8:0] raddr; reg web; reg [8:0] waddr;
+    wire [9:0] addr_b = web ? {pbuf, waddr} : {pbuf, raddr};
+    tdp_ram #(.AW(10), .DW(16)) u_hist (.clk(clk),
+        .addr_a(addr_a), .we_a(acc_wr), .din_a(douta + 16'd1), .dout_a(douta),
+        .addr_b(addr_b), .we_b(web), .din_b(16'd0), .dout_b(doutb));
+
+    localparam C_IDLE=0, C_NORM=2, C_NSQ=3, C_MLP=4, C_DIV=5, C_ACT=6, C_FIN=7, C_DUMP=8, C_CLR=9;
     reg [3:0]  st;
-    reg [8:0]  hidx; reg [15:0] hrd;
-    reg        acc_wr; reg [8:0] acc_idx;
-    reg [9:0]  i; reg [7:0] j; reg       pv;       // pipeline valid
+    reg [9:0]  i; reg [7:0] j; reg pv;
     reg [31:0] sumsq; reg [15:0] norm;
     reg signed [31:0] acc;
     reg signed [47:0] outacc;
-    reg [31:0] zabs;
     reg        sgn;
     reg signed [7:0]  w1rd;
-    // 除法 / 開根
+    always @(posedge clk) w1rd <= w1[j*512 + i];
     reg dstart, sstart; reg [31:0] dnum, dden; wire [31:0] dq; wire dbusy, ddone;
     wire [15:0] sroot; wire sbusy, sdone;
     seq_div #(.W(32)) u_div (.clk(clk), .rst(rst), .start(dstart), .num(dnum), .den(dden),
                              .quo(dq), .busy(dbusy), .done(ddone));
     isqrt   #(.W(32)) u_sq  (.clk(clk), .rst(rst), .start(sstart), .x(sumsq), .root(sroot),
                              .busy(sbusy), .done(sdone));
-    // UART 傾印
     reg usend; reg [7:0] udata; wire ubusy; reg [10:0] dcnt; reg [2:0] dph;
     uart_tx #(.CLK_HZ(CLK_HZ), .BAUD(BAUD)) u_tx (.clk(clk), .rst(rst), .send(usend), .data(udata),
                                                   .tx(dump_tx), .busy(ubusy));
-
-    // 單埠 RAM 位址選擇 (同步讀)
-    reg [8:0] raddr;
-    wire [8:0] rd_a = (st == C_ACC) ? bin_idx : raddr;   // 累積時直接以本像素 bin 讀
-    always @(posedge clk) hrd <= hist[rd_a];
-    always @(posedge clk) w1rd <= w1[j*512 + i];
+    reg [7:0] tag_l; reg [11:0] rq_l;
 
     wire signed [31:0] z_signed = sgn ? -$signed(dq) : $signed(dq);
     wire signed [31:0] z_b      = z_signed + b1[j];
     wire signed [31:0] relu     = (z_b[31]) ? 32'sd0 : z_b;
 
     always @(posedge clk) begin
-        done <= 1'b0; dstart <= 1'b0; sstart <= 1'b0; usend <= 1'b0; acc_wr <= 1'b0;
-        if (rst) begin st <= C_IDLE; is_penny <= 0; logit <= 0; end
-        else case (st)
-        C_IDLE: if (arm) begin mcx <= cx; mcy <= cy; marea <= area; st <= C_ACC; end
-        // ---- 直方圖: 每個像素 2 個 PCLK, 第 1 拍讀、第 2 拍寫 ----
-        C_ACC: begin
-            // 第 n 拍: 讀 hist[bin] ; 第 n+1 拍: 寫回 +1 ; 下一像素最早在 n+2 拍 -> 無資料危障
-            if (pix_valid && in_mask) begin acc_idx <= bin_idx; acc_wr <= 1'b1; end
-            if (acc_wr) hist[acc_idx] <= hrd + 1;
-            if (frame_end) begin st <= C_NORM; i <= 0; pv <= 0; sumsq <= 0; raddr <= 0; end
-        end
-        // ---- L2 範數 ----
-        C_NORM: begin
-            raddr <= i[8:0] + 1;
-            pv <= 1'b1;
-            if (pv) sumsq <= sumsq + hrd*hrd;
-            if (i == 512) begin st <= C_NSQ; sstart <= 1'b1; end
-            else i <= i + 1;
-        end
-        C_NSQ: if (sdone) begin
-            norm <= NORM_L2 ? ((sroot == 0) ? 16'd1 : sroot) : 16'd1;
-            j <= 0; i <= 0; pv <= 0; acc <= 0; outacc <= 0; raddr <= 0; st <= C_MLP;
-        end
-        // ---- 第一層: acc_j = sum_i W1[j][i] * h[i] ----
-        C_MLP: begin
-            raddr <= i[8:0] + 1;
-            pv <= (i < 512);
-            if (pv) acc <= acc + w1rd * $signed({1'b0, hrd});
-            if (i == 512) begin
-                st <= C_DIV;
-            end else i <= i + 1;
-        end
-        C_DIV: begin   // z = (acc << FRAC) / ||h||  (向零截斷)
-            sgn  <= acc[31];
-            dnum <= (acc[31] ? -acc : acc) << FRAC;
-            dden <= {16'd0, norm};
-            dstart <= 1'b1; st <= C_ACT;
-        end
-        C_ACT: if (ddone) begin
-            outacc <= outacc + relu * w2[j];
-            if (j == H-1) st <= C_FIN;
-            else begin j <= j + 1; i <= 0; pv <= 0; acc <= 0; raddr <= 0; st <= C_MLP; end
-        end
-        C_FIN: begin
-            logit    <= outacc + b2[0];
-            is_penny <= ($signed(outacc + b2[0]) > 0);
-            i <= 0; dcnt <= 0; raddr <= 0; dph <= 0;
-            st <= dump_en ? C_DUMP : C_CLR;
-        end
-        // ---- 特徵傾印: A5 5A tag rq4_hi rq4_lo h0_hi h0_lo ... h511_lo  (1029 bytes) ----
-        //      dph: 0 設位址 / 1 等 RAM / 2 送出 / 3 等 UART 忙碌 / 4 等 UART 完成
-        C_DUMP: case (dph)
-            0: begin raddr <= (dcnt - 5) >> 1; dph <= 1; end
-            1: dph <= 2;
-            2: begin
-                case (dcnt)
-                    0: udata <= 8'hA5;
-                    1: udata <= 8'h5A;
-                    2: udata <= dump_tag;
-                    3: udata <= {4'd0, dump_rq4[11:8]};
-                    4: udata <= dump_rq4[7:0];
-                    default: udata <= dcnt[0] ? hrd[15:8] : hrd[7:0];   // (dcnt-5) 偶數 = 高位元組
-                endcase
-                usend <= 1'b1; dph <= 3;
+        done <= 1'b0; filled <= 1'b0; dstart <= 1'b0; sstart <= 1'b0; usend <= 1'b0; acc_wr <= 1'b0; web <= 1'b0;
+        if (rst) begin
+            st <= C_IDLE; is_penny <= 0; logit <= 0; clean <= 2'b11; full <= 2'b00;
+            acc_on <= 1'b0; abuf <= 1'b0; mcx <= 0; mcy <= 0; marea <= 0;
+        end else begin
+            if (mask_ld) begin mcx <= cx; mcy <= cy; marea <= area; end
+            // ---- 累積: 第 n 拍讀 / 第 n+1 拍寫 (像素至少間隔 2 拍) ----
+            if (acc_on && pix_valid && in_mask) begin acc_addr <= {abuf, bin_idx}; acc_wr <= 1'b1; end
+
+            // ---- 處理器 (B 埠) ----
+            case (st)
+            C_IDLE: if (full != 2'b00) begin
+                pbuf <= (full == 2'b11) ? ~filled_buf : full[1];    // 兩個都滿時先處理較舊的
+                full[(full == 2'b11) ? ~filled_buf : full[1]] <= 1'b0;
+                st <= C_NORM; i <= 0; pv <= 0; sumsq <= 0; raddr <= 0;
             end
-            3: if (ubusy) dph <= 4;
-            default: if (!ubusy) begin
-                dph <= 0;
-                if (dcnt == 1028) begin st <= C_CLR; i <= 0; end
-                else dcnt <= dcnt + 1;
+            C_NORM: begin
+                raddr <= i[8:0] + 1; pv <= 1'b1;
+                if (pv) sumsq <= sumsq + doutb*doutb;
+                if (i == 512) begin st <= C_NSQ; sstart <= 1'b1; end else i <= i + 1;
             end
-        endcase
-        // ---- 清除直方圖 ----
-        C_CLR: begin
-            hist[i[8:0]] <= 16'd0;
-            if (i == 511) begin st <= C_IDLE; done <= 1'b1; end
-            else i <= i + 1;
+            C_NSQ: if (sdone) begin
+                norm <= NORM_L2 ? ((sroot == 0) ? 16'd1 : sroot) : 16'd1;
+                j <= 0; i <= 0; pv <= 0; acc <= 0; outacc <= 0; raddr <= 0; st <= C_MLP;
+            end
+            C_MLP: begin
+                raddr <= i[8:0] + 1; pv <= (i < 512);
+                if (pv) acc <= acc + w1rd * $signed({1'b0, doutb});
+                if (i == 512) st <= C_DIV; else i <= i + 1;
+            end
+            C_DIV: begin
+                sgn <= acc[31]; dnum <= (acc[31] ? -acc : acc) << FRAC; dden <= {16'd0, norm};
+                dstart <= 1'b1; st <= C_ACT;
+            end
+            C_ACT: if (ddone) begin
+                outacc <= outacc + relu * w2[j];
+                if (j == H-1) st <= C_FIN;
+                else begin j <= j + 1; i <= 0; pv <= 0; acc <= 0; raddr <= 0; st <= C_MLP; end
+            end
+            C_FIN: begin
+                logit <= outacc + b2[0]; is_penny <= ($signed(outacc + b2[0]) > 0);
+                i <= 0; dcnt <= 0; raddr <= 0; dph <= 0;
+                tag_l <= dump_tag; rq_l <= dump_rq4;
+                st <= (dump_en && dump_ok) ? C_DUMP : C_CLR;
+            end
+            // 特徵傾印: A5 5A tag rq4_hi rq4_lo h0_hi h0_lo ... h511_lo  (1029 bytes)
+            C_DUMP: case (dph)
+                0: begin raddr <= (dcnt - 5) >> 1; dph <= 1; end
+                1: dph <= 2;
+                2: begin
+                    case (dcnt)
+                        0: udata <= 8'hA5;
+                        1: udata <= 8'h5A;
+                        2: udata <= tag_l;
+                        3: udata <= {4'd0, rq_l[11:8]};
+                        4: udata <= rq_l[7:0];
+                        default: udata <= dcnt[0] ? doutb[15:8] : doutb[7:0];   // (dcnt-5) 偶數 = 高位元組
+                    endcase
+                    usend <= 1'b1; dph <= 3;
+                end
+                3: if (ubusy) dph <= 4;
+                default: if (!ubusy) begin
+                    dph <= 0;
+                    if (dcnt == 1028) begin st <= C_CLR; i <= 0; end else dcnt <= dcnt + 1;
+                end
+            endcase
+            C_CLR: begin
+                web <= 1'b1; waddr <= i[8:0];
+                if (i == 512) begin
+                    web <= 1'b0; clean[pbuf] <= 1'b1; done <= 1'b1; done_buf <= pbuf; st <= C_IDLE;
+                end else i <= i + 1;
+            end
+            default: st <= C_IDLE;
+            endcase
+
+            // ---- 影格邊界: 交出已滿的緩衝, 選下一個乾淨緩衝 ----
+            if (frame_end) begin
+                if (acc_on) begin full[abuf] <= 1'b1; filled <= 1'b1; filled_buf <= abuf; end
+                if (clean[~abuf])     begin abuf <= ~abuf; acc_on <= 1'b1; clean[~abuf] <= 1'b0; end
+                else if (clean[abuf]) begin                 acc_on <= 1'b1; clean[abuf]  <= 1'b0; end
+                else acc_on <= 1'b0;      // 兩個緩衝都在忙 (僅傾印模式), 略過此影格
+            end
         end
-        default: st <= C_IDLE;
-        endcase
     end
 endmodule
 
 // --------------------------------------------------------------------
-// vision_core: 對應 CoinSorter.get_coin_type()
-//   type: 0 = empty, 1 = penny, 2 = nickel, 3 = dime, 4 = quarter
+// vision_core: 對應 CoinSorter.get_coin_type()，每張影格輸出一筆結果
+//   type: 0 = empty, 1 = penny, 2 = nickel, 3 = dime, 4 = quarter,
+//         5 = unstable (硬幣仍在滑動: 上一張沒有硬幣或質心移動 > MOVE_TH)
+//         -> 等同原程式「偵測到非 empty」但不計票
 // --------------------------------------------------------------------
 module vision_core #(
     parameter CROP_X0 = 160, parameter CROP_X1 = 480,
@@ -322,6 +352,7 @@ module vision_core #(
     parameter RQ_MIN  = 30*16, parameter RQ_MAX = 50*16,
     parameter RQ_QUARTER = 40*16,     // r >= 40   -> quarter
     parameter RQ_NICKEL  = 552,       // r >  34.5 -> nickel (非 penny 時)
+    parameter MOVE_TH = 3,            // 相鄰影格質心移動門檻 (px)
     parameter H = 100, parameter PCLK_HZ = 25_000_000, parameter BAUD = 115200,
     parameter W1_FILE = "w1.mem", parameter B1_FILE = "b1.mem",
     parameter W2_FILE = "w2.mem", parameter B2_FILE = "b2.mem"
@@ -343,42 +374,52 @@ module vision_core #(
         .clk(pclk), .rst(rst), .pix_valid(pv), .x(x), .y(y), .r(r), .g(g), .b(b), .frame_end(fe),
         .done(gdone), .present(gpres), .rq4(grq), .cx(gcx), .cy(gcy), .area(garea), .bg_level(bgl));
 
-    reg arm; wire cdone, penny; wire signed [47:0] lg;
+    // 每個直方圖緩衝的標籤: 該影格自己的幾何結果
+    reg [1:0] t_pres, t_stab; reg [11:0] t_rq0, t_rq1; reg [17:0] t_ar0, t_ar1;
+    reg       pend; reg pend_buf;          // 最近填滿、等待幾何標籤的緩衝
+    reg       p_pres; reg [9:0] p_cx, p_cy; // 上一張影格的幾何
+    wire cfilled, cfbuf, cdone, cdbuf, penny, ppb; wire signed [47:0] lg;
     color_mlp #(.H(H), .CLK_HZ(PCLK_HZ), .BAUD(BAUD),
                 .W1_FILE(W1_FILE), .B1_FILE(B1_FILE), .W2_FILE(W2_FILE), .B2_FILE(B2_FILE)) u_col (
         .clk(pclk), .rst(rst), .pix_valid(pv), .x(x), .y(y), .r(r), .g(g), .b(b), .frame_end(fe),
-        .arm(arm), .cx(gcx), .cy(gcy), .area(garea), .dump_en(dump_en), .dump_tag(dump_tag), .dump_rq4(rq_l),
-        .done(cdone), .is_penny(penny), .logit(lg), .dump_tx(dump_tx));
+        .mask_ld(gdone), .cx(gcx), .cy(gcy), .area(garea),
+        .dump_en(dump_en), .dump_tag(dump_tag), .dump_rq4(ppb ? t_rq1 : t_rq0),
+        .dump_ok(t_pres[ppb] && t_stab[ppb]), .proc_buf(ppb),
+        .filled(cfilled), .filled_buf(cfbuf), .done(cdone), .done_buf(cdbuf),
+        .is_penny(penny), .logit(lg), .dump_tx(dump_tx));
 
-    reg st; reg [11:0] rq_l;
-    reg g2_seen, g2_pres;   // 直方圖那一張影格本身的幾何結果 (防止硬幣已移走仍被分類)
+    wire [9:0] mvx = (gcx > p_cx) ? gcx - p_cx : p_cx - gcx;
+    wire [9:0] mvy = (gcy > p_cy) ? gcy - p_cy : p_cy - gcy;
+    wire stable = p_pres && (mvx <= MOVE_TH) && (mvy <= MOVE_TH);
+    wire       dpres = t_pres[cdbuf], dstab = t_stab[cdbuf];
+    wire [11:0] drq  = cdbuf ? t_rq1 : t_rq0;
+
     always @(posedge pclk) begin
-        arm <= 1'b0;
-        if (rst) begin st <= 0; res_toggle <= 0; res_type <= 0; res_rq4 <= 0; end
-        else if (!st) begin
+        if (rst) begin res_toggle <= 0; res_type <= 0; res_rq4 <= 0; pend <= 0; p_pres <= 0; t_pres <= 0; t_stab <= 0; end
+        else begin
+            if (cfilled) begin pend <= 1'b1; pend_buf <= cfbuf; end
             if (gdone) begin
-                if (!gpres) begin
-                    res_type <= 3'd0; res_rq4 <= grq; res_toggle <= ~res_toggle;
-                end else if (grq >= RQ_QUARTER && !dump_en) begin
-                    res_type <= 3'd4; res_rq4 <= grq; res_toggle <= ~res_toggle;
-                end else begin
-                    arm <= 1'b1; rq_l <= grq; st <= 1'b1; g2_seen <= 1'b0; g2_pres <= 1'b0;
+                if (pend || cfilled) begin       // 這張影格有累積直方圖 -> 記下標籤
+                    t_pres[cfilled ? cfbuf : pend_buf] <= gpres;
+                    t_stab[cfilled ? cfbuf : pend_buf] <= stable;
+                    if (cfilled ? cfbuf : pend_buf) begin t_rq1 <= grq; t_ar1 <= garea; end
+                    else begin t_rq0 <= grq; t_ar0 <= garea; end
+                    pend <= 1'b0;
                 end
+                p_pres <= gpres; p_cx <= gcx; p_cy <= gcy;
             end
-        end else begin
-            if (gdone && !g2_seen) begin g2_seen <= 1'b1; g2_pres <= gpres; end
             if (cdone) begin
-            st <= 1'b0; res_rq4 <= rq_l; res_toggle <= ~res_toggle;
-            if (!(g2_pres || (gdone && !g2_seen && gpres))) res_type <= 3'd0;   // 硬幣已離開
-            else if (rq_l >= RQ_QUARTER) res_type <= 3'd4;
-            else if (penny)           res_type <= 3'd1;
-            else if (rq_l > RQ_NICKEL) res_type <= 3'd2;
-            else                       res_type <= 3'd3;
+                res_rq4 <= drq; res_toggle <= ~res_toggle;
+                if (!dpres)                 res_type <= 3'd0;
+                else if (!dstab)            res_type <= 3'd5;
+                else if (drq >= RQ_QUARTER) res_type <= 3'd4;    // r >= 40 不看顏色
+                else if (penny)             res_type <= 3'd1;
+                else if (drq > RQ_NICKEL)   res_type <= 3'd2;
+                else                        res_type <= 3'd3;
 `ifdef SIM
-            $display("[%0t] vision: rq4=%0d (r=%0d.%02d px) cx=%0d cy=%0d area=%0d logit=%0d penny=%0d",
-                     $time, rq_l, rq_l/16, (rq_l%16)*100/16, gcx, gcy, garea, lg, penny);
-            if (!(g2_pres || (gdone && !g2_seen && gpres)))
-                $display("[%0t] vision: coin left platform during histogram frame -> EMPTY", $time);
+                if (dpres && dstab)
+                    $display("[%0t] vision: rq4=%0d (r=%0d.%02d px) area=%0d logit=%0d penny=%0d",
+                             $time, drq, drq/16, (drq%16)*100/16, cdbuf ? t_ar1 : t_ar0, lg, penny);
 `endif
             end
         end

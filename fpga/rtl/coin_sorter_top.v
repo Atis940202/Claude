@@ -26,9 +26,12 @@ module coin_sorter_top #(
     parameter FG_TH    = 40,
     parameter RQ_MIN   = 30*16, parameter RQ_MAX = 50*16,
     parameter RQ_QUARTER = 40*16, parameter RQ_NICKEL = 552,
+    parameter MOVE_TH  = 3,
     parameter H        = 100,
-    // 時序參數 (與原 Python 相同)
-    parameter SNAP_MS  = 350, parameter T_PAN_MS = 200, parameter T_TILT_MS = 500, parameter T_UP_MS = 200,
+    // 時序: FAST=1 以手臂物理速度為準 (越快越好); FAST=0 + SNAP_MS=350 = 原專題行為
+    parameter FAST     = 1, parameter SNAP_MS = 0,
+    parameter MS_PER_DEG = 2, parameter SETTLE_MS = 30, parameter COIN_SLIDE_MS = 120,
+    parameter T_PAN_MS = 200, parameter T_TILT_MS = 500, parameter T_UP_MS = 200,
     parameter SPIN_PULSE_US = 1540,
     parameter DEBOUNCE_MS = 10,
     parameter W1_FILE = "w1.mem", parameter B1_FILE = "b1.mem",
@@ -84,7 +87,7 @@ module coin_sorter_top #(
     reg [1:0] sdump; always @(posedge cam_pclk) sdump <= {sdump[0], sw_dump};
     wire res_tog, dump_tx; wire [2:0] res_type_p; wire [11:0] res_rq4_p;
     vision_core #(.CROP_X0(CROP_X0), .CROP_X1(CROP_X1), .CROP_Y0(CROP_Y0), .CROP_Y1(CROP_Y1),
-        .FG_TH(FG_TH), .RQ_MIN(RQ_MIN), .RQ_MAX(RQ_MAX), .RQ_QUARTER(RQ_QUARTER), .RQ_NICKEL(RQ_NICKEL),
+        .FG_TH(FG_TH), .RQ_MIN(RQ_MIN), .RQ_MAX(RQ_MAX), .RQ_QUARTER(RQ_QUARTER), .RQ_NICKEL(RQ_NICKEL), .MOVE_TH(MOVE_TH),
         .H(H), .PCLK_HZ(PCLK_HZ), .BAUD(BAUD),
         .W1_FILE(W1_FILE), .B1_FILE(B1_FILE), .W2_FILE(W2_FILE), .B2_FILE(B2_FILE)) u_vis (
         .pclk(cam_pclk), .rst(prst), .vsync(cam_vsync), .href(cam_href), .d(cam_d),
@@ -103,13 +106,15 @@ module coin_sorter_top #(
     // ---------------- 主控制 ----------------
     wire spin; wire [7:0] pan, tilt; wire [15:0] np, nn, nd, nq; wire [19:0] total;
     wire [3:0] state; wire sorted; wire [2:0] stype;
-    sorter_ctrl #(.CLK_HZ(CLK_HZ), .SNAP_MS(SNAP_MS), .T_PAN_MS(T_PAN_MS),
+    wire pca_off;
+    sorter_ctrl #(.CLK_HZ(CLK_HZ), .FAST(FAST), .SNAP_MS(SNAP_MS), .MS_PER_DEG(MS_PER_DEG),
+                  .SETTLE_MS(SETTLE_MS), .COIN_SLIDE_MS(COIN_SLIDE_MS), .T_PAN_MS(T_PAN_MS),
                   .T_TILT_MS(T_TILT_MS), .T_UP_MS(T_UP_MS)) u_ctrl (
         .clk(clk), .rst(rst), .btn_start(p_start), .btn_reset(p_reset), .btn_quit(p_quit),
         .res_valid(res_valid), .res_type(res_type),
         .spinner_run(spin), .pan_angle(pan), .tilt_angle(tilt),
         .n_penny(np), .n_nickel(nn), .n_dime(nd), .n_quarter(nq), .total_cents(total),
-        .state(state), .sorted_pulse(sorted), .sorted_type(stype));
+        .state(state), .pca_off(pca_off), .sorted_pulse(sorted), .sorted_type(stype));
 
     // ---------------- 致動器 ----------------
     feeder_servo #(.CLK_HZ(CLK_HZ), .PULSE_US(SPIN_PULSE_US)) u_feed (.clk(clk), .rst(rst), .run(spin), .pwm(feeder_pwm));
@@ -118,7 +123,7 @@ module coin_sorter_top #(
     assign pca_scl = ps_oe ? 1'b0 : 1'bz;
     assign pca_sda = pd_oe ? 1'b0 : 1'bz;
     pca9685_ctrl #(.CLK_HZ(CLK_HZ), .I2C_HZ(I2C_HZ)) u_pca (.clk(clk), .rst(rst),
-        .pan_angle(pan), .tilt_angle(tilt), .scl_oe(ps_oe), .sda_oe(pd_oe), .sda_in(pca_sda),
+        .pan_angle(pan), .tilt_angle(tilt), .shutdown(pca_off), .scl_oe(ps_oe), .sda_oe(pd_oe), .sda_in(pca_sda),
         .ready(pca_ready), .nack(pca_nack));
 
     wire [15:0] pan_us, tilt_us; wire [11:0] o0, o1;

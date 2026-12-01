@@ -78,6 +78,7 @@ module pca9685_ctrl #(
     input  wire       clk, input wire rst,
     input  wire [7:0] pan_angle,
     input  wire [7:0] tilt_angle,
+    input  wire       shutdown,    // exit_PCA9685(): MODE2 <= 0x00 (Waveshare 驅動)
     output wire       scl_oe, output wire sda_oe, input wire sda_in,
     output reg        ready,
     output wire       nack);
@@ -100,11 +101,14 @@ module pca9685_ctrl #(
     reg [11:0] off_cur; reg [7:0] base;
     localparam integer WAIT5MS = (CLK_HZ/1000)*5;
     localparam T_INIT=0, T_ISSUE=1, T_WAITB=2, T_WAIT5=3, T_RUN=4, T_CH=5;
-    reg [2:0] init_idx;
+    reg [2:0] init_idx; reg off_req, off_done, off_wr;
     always @(posedge clk) begin
         go <= 1'b0;
-        if (rst) begin st <= T_INIT; init_idx <= 0; ready <= 0; pan_ok <= 0; tilt_ok <= 0; wait_c <= 0; end
-        else case (st)
+        if (rst) begin st <= T_INIT; init_idx <= 0; ready <= 0; pan_ok <= 0; tilt_ok <= 0; wait_c <= 0;
+                       off_req <= 0; off_done <= 0; off_wr <= 0; end
+        else begin
+        if (shutdown) off_req <= 1'b1;
+        case (st)
         T_INIT: begin
             case (init_idx)
                 0: begin ra <= 8'h00; rd <= 8'h00; end
@@ -121,6 +125,8 @@ module pca9685_ctrl #(
                 if (init_idx == 3) begin init_idx <= 4; st <= T_WAIT5; wait_c <= 0; end
                 else if (init_idx == 4) begin ready <= 1; st <= T_RUN; end
                 else begin init_idx <= init_idx + 1; st <= T_INIT; end
+            end else if (off_wr) begin
+                off_wr <= 1'b0; off_done <= 1'b1; st <= T_RUN;
             end else begin
                 if (k == 3) st <= T_RUN; else begin k <= k + 1; st <= T_CH; end
             end
@@ -132,6 +138,8 @@ module pca9685_ctrl #(
                 pan_ok <= 1; wr_pan <= off_pan; off_cur <= off_pan; base <= 8'h06 + 4*PAN_CH; st <= T_CH;
             end else if (!tilt_ok || wr_tilt != off_tilt) begin
                 tilt_ok <= 1; wr_tilt <= off_tilt; off_cur <= off_tilt; base <= 8'h06 + 4*TILT_CH; st <= T_CH;
+            end else if (off_req && !off_done) begin   // 角度都已寫完 (手臂已歸位) 才關閉
+                ra <= 8'h01; rd <= 8'h00; off_wr <= 1'b1; st <= T_ISSUE;
             end
         end
         T_CH: begin   // setPWM(ch, 0, off): ON_L, ON_H, OFF_L, OFF_H
@@ -145,6 +153,7 @@ module pca9685_ctrl #(
         end
         default: st <= T_INIT;
         endcase
+        end
     end
 endmodule
 
