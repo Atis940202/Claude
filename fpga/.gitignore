@@ -1,0 +1,7 @@
+sim/*.vvp
+sim/*.log
+sim/*.ppm
+sim/*.mem
+sim/golden.txt
+*.sav
+__pycache__/

@@ -1,0 +1,584 @@
+<title>硬幣分揀機數位孿生</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering bench instrument, colleagues read it
+   IDEA the bench itself: the machine seen from above, its PiTFT, its camera and a logic analyzer clipped to the FPGA pins
+   PICTURE top-down live drawing of feeder disc, slope, pan-tilt arm and four bins, coins moving through it
+   COLOUR oxford blue band, white panels, magenta for the result; night ground #070f26
+   TYPE Red Hat Display 700 + Red Hat Text, Noto Sans TC for Chinese, Red Hat Mono for signal values
+   LAYOUT laptop: scene 7 cols | PiTFT + hopper 5 cols, then camera row, analyzer row; phone: title, scene, PiTFT, hopper */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f7,#070f26);--panel:light-dark(#ffffff,#0f1d3f);--ink:light-dark(#0b1531,#e8ecf6);--mute:light-dark(#4a5677,#a3aecb);
+--line:light-dark(#d3d9e6,#243460);--band:#0b1f4b;--bandink:#ffffff;--acc:#e0115f;--blue:light-dark(#1d4ed8,#7aa2ff);
+--penny:#c0703f;--nickel:#9aa3ad;--dime:#c9ced6;--quarter:#b3bac4;--ok:light-dark(#0f7a4a,#4fd19a);--warn:light-dark(#b45309,#f5b04a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","Noto Sans TC",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans TC",sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end}
+.top h1{font-size:clamp(30px,4vw,46px);font-weight:700}
+.top p{margin:10px 0 0;color:#c9d4f0;max-width:62ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#ffffff22;border-radius:10px;overflow:hidden}
+.kpi{background:#0d2659;padding:10px 12px}
+.kpi b{display:block;font:700 clamp(20px,2.4vw,28px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;color:#b8c5e6}
+.kpi.hot b{color:#ff5c94}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card .sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+.scene{grid-column:span 7;display:flex;flex-direction:column}
+.side{grid-column:span 5;display:flex;flex-direction:column;gap:16px}
+.fig{position:relative;flex:1;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.tft{background:#000;border-radius:6px;width:100%;max-width:480px;aspect-ratio:4/3;display:block;margin:0 auto;cursor:pointer;image-rendering:pixelated}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:500 15px "Red Hat Text","Noto Sans TC",sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:active{transform:translateY(1px)}
+button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.coinbtn{display:inline-flex;align-items:center;gap:8px}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block;box-shadow:inset -2px -2px 0 #0003}
+.hopper{display:flex;flex-wrap:wrap;gap:4px;min-height:24px;margin-top:10px}
+.hopper i{width:14px;height:14px;border-radius:50%;display:block;box-shadow:inset -2px -2px 0 #0003}
+.cam{grid-column:span 4}.hist{grid-column:span 5}.mlp{grid-column:span 3}
+.cam canvas,.hist canvas{width:100%;display:block;border-radius:6px}
+.mono{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-family:"Red Hat Mono",monospace;white-space:nowrap}
+.verdict{font:700 30px/1.1 "Red Hat Display","Noto Sans TC",sans-serif;margin:6px 0}
+.votes{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:14px;margin-top:12px}
+.pips{display:flex;gap:4px}.pips i{width:18px;height:10px;border-radius:3px;background:var(--line)}
+.pips i.f{background:var(--acc)}
+.la{grid-column:span 8}.fsm{grid-column:span 4}
+.la .fig{min-height:300px}.fsm .fig{min-height:300px}
+.params{grid-column:span 12}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 24px}
+.pgrid label{display:block;font-size:14px;color:var(--mute)}
+.pgrid label b{color:var(--ink);font-family:"Red Hat Mono",monospace;font-weight:600;float:right}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.log{font-family:"Red Hat Mono",monospace;font-size:13px;flex:1;min-height:120px;max-height:260px;overflow:auto;background:var(--bg);border-radius:6px;padding:8px;margin-top:10px;white-space:pre-wrap}
+.report h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+.report p{max-width:72ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute)}
+.bad{color:var(--acc);font-weight:700;white-space:nowrap}.mid{color:var(--warn);font-weight:700;white-space:nowrap}.good{color:var(--ok);font-weight:700;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.res{display:grid;grid-template-columns:7em 1fr 8em;gap:8px 12px;align-items:center;font-size:14px}
+.res span:last-child{font-family:"Red Hat Mono",monospace;white-space:nowrap}
+.vga{width:100%;max-width:480px;image-rendering:pixelated;border-radius:6px;display:block}
+code{font-family:"Red Hat Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+svg text{font-family:"Red Hat Text","Noto Sans TC",sans-serif}
+@media(max-width:1000px){.scene,.side{grid-column:span 12}.cam,.hist{grid-column:span 6}.mlp{grid-column:span 12}.la,.fsm{grid-column:span 12}}
+@media(max-width:700px){.top .wrap,.two{grid-template-columns:minmax(0,1fr)}.cam,.hist,.mlp{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{min-height:300px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.res{grid-template-columns:6em 1fr}.res span:last-child{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>硬幣分揀機 FPGA 數位孿生</h1>
+      <p>網頁裡跑的是和 Verilog RTL 同一套狀態機、同樣的時序參數、同樣的影像演算法與同一份定點 MLP 權重。按 PiTFT 畫面上的 <b>start</b> 開始分揀。</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kSorted">0</b><span>已分揀</span></div>
+      <div class="kpi hot"><b id="kTotal">$0.00</b><span>總額</span></div>
+      <div class="kpi"><b id="kAcc">—</b><span>分揀正確率</span></div>
+      <div class="kpi"><b id="kState">S_IDLE</b><span>FSM 狀態</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band"><div class="wrap grid">
+  <div class="card scene">
+    <h2>機構俯視圖</h2>
+    <p class="sub">送幣盤 → 斜坡 → 相機下方平台 → pan/tilt 手臂倒入四個貨箱（pan 0° / 60° / 120° / 180°）</p>
+    <svg id="scene" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block"></svg>
+    <h3 style="font-size:16px;margin:12px 0 0">事件記錄</h3>
+    <div class="log" id="log" aria-live="polite"></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h2>PiTFT 畫面（FPGA 上為 VGA）</h2>
+      <p class="sub">點按下方 start / reset / quit。觸控判斷和原程式一樣：y &gt; 180 時依 x 分三區。</p>
+      <canvas id="tft" class="tft" width="640" height="480" aria-label="PiTFT"></canvas>
+    </div>
+    <div class="card">
+      <h2>料斗</h2>
+      <p class="sub">放入要分揀的硬幣，送幣盤每轉一圈落下一枚。</p>
+      <div class="row">
+        <button class="coinbtn" data-add="penny"><span class="dot" style="background:var(--penny)"></span>Penny</button>
+        <button class="coinbtn" data-add="nickel"><span class="dot" style="background:var(--nickel)"></span>Nickel</button>
+        <button class="coinbtn" data-add="dime"><span class="dot" style="background:var(--dime)"></span>Dime</button>
+        <button class="coinbtn" data-add="quarter"><span class="dot" style="background:var(--quarter)"></span>Quarter</button>
+        <button id="addMix">隨機 12 枚</button>
+        <button id="clrHop">清空</button>
+      </div>
+      <div class="hopper" id="hopper"></div>
+      <div class="row" style="margin-top:12px">
+        <span style="font-size:14px;color:var(--mute)">模擬速度</span>
+        <button data-speed="1">1×</button><button data-speed="3" class="on">3×</button><button data-speed="8">8×</button>
+        <button id="pause">暫停</button>
+        <button id="hwreset">FPGA 重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card cam">
+    <h2>相機（裁切後平台區域）</h2>
+    <p class="sub">coin_geometry：前景分割 → 等效半徑 √(A/π)</p>
+    <canvas id="cam" width="240" height="200"></canvas>
+    <dl class="kv" id="geo"></dl>
+  </div>
+  <div class="card hist">
+    <h2>8×8×8 顏色直方圖</h2>
+    <p class="sub">color_mlp：512 個 bin，bin = B·64 + G·8 + R，長條顏色即該 bin 的顏色</p>
+    <canvas id="hist" width="600" height="230"></canvas>
+    <dl class="kv" id="histkv"></dl>
+  </div>
+  <div class="card mlp">
+    <h2>判斷結果</h2>
+    <p class="sub">MLP 512→100→1 定點推論</p>
+    <div class="verdict" id="verdict">—</div>
+    <div class="mono" id="logit">logit —</div>
+    <div class="votes" id="votes"></div>
+  </div>
+
+  <div class="card la">
+    <h2>邏輯分析儀</h2>
+    <p class="sub">最近 3 秒的 FPGA 腳位與內部訊號（feeder_pwm 為真實 1540 µs / 21540 µs 脈波）</p>
+    <div class="fig"><canvas id="la" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  </div>
+  <div class="card fsm">
+    <h2>sorter_ctrl 狀態機</h2>
+    <p class="sub">目前狀態以洋紅色標示</p>
+    <div class="fig"><svg id="fsm" viewBox="0 0 360 300"></svg></div>
+  </div>
+
+  <div class="card params">
+    <h2>Verilog 參數</h2>
+    <p class="sub">與 <code>coin_sorter_top</code> 的 parameter 同名。改動立即生效，可以看出每個參數對分揀的影響。</p>
+    <div class="pgrid">
+      <label>SNAP_MS（兩次採計間隔）<b id="vSNAP">350 ms</b><input type="range" id="pSNAP" min="0" max="800" step="10" value="350"></label>
+      <label>T_PAN_MS（pan 後等待）<b id="vPAN">200 ms</b><input type="range" id="pPAN" min="0" max="500" step="10" value="200"></label>
+      <label>T_TILT_MS（傾倒時間）<b id="vTILT">500 ms</b><input type="range" id="pTILT" min="50" max="1000" step="10" value="500"></label>
+      <label>FG_TH（前景門檻）<b id="vFG">40</b><input type="range" id="pFG" min="5" max="120" step="1" value="40"></label>
+      <label>RQ_NICKEL（nickel/dime 分界）<b id="vRN">34.5 px</b><input type="range" id="pRN" min="30" max="40" step="0.25" value="34.5"></label>
+      <label>RQ_QUARTER（quarter 門檻）<b id="vRQ">40.0 px</b><input type="range" id="pRQ" min="35" max="46" step="0.25" value="40"></label>
+      <label>平台背景亮度<b id="vBG">70</b><input type="range" id="pBG" min="20" max="200" step="1" value="70"></label>
+      <label>影像雜訊 σ<b id="vNZ">4</b><input type="range" id="pNZ" min="0" max="30" step="1" value="4"></label>
+      <label>SPIN_PULSE_US（送幣盤轉速）<b id="vSP">1540 µs</b><input type="range" id="pSP" min="1510" max="1600" step="5" value="1540"></label>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="pDefault">恢復原專題參數</button></div>
+  </div>
+</div></section>
+
+<section class="band report"><div class="wrap">
+  <h2>相容性結論：原程式不能直接放上 FPGA，已全部改寫成 Verilog</h2>
+  <p>原專題是 Raspberry Pi 上的單一 Python 2 程式。FPGA 沒有 CPU，所有函式庫都要換成硬體電路；機構、伺服與 Pan-Tilt HAT 可以沿用。下表列出每一項的處理方式，詳細內容見 <code>docs/COMPATIBILITY.md</code>。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>原程式 / 硬體</th><th>相容性</th><th>FPGA 實作</th></tr></thead>
+    <tbody id="compat"></tbody>
+  </table></div>
+</div></section>
+
+<section class="band report"><div class="wrap two">
+  <div>
+    <h2>RTL 驗證結果</h2>
+    <p>Icarus Verilog 全系統模擬，以 Python 位元精確模型（golden model）比對。</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody id="verif"></tbody></table></div>
+    <h3 style="margin:22px 0 10px;font-size:20px">Yosys 合成（Xilinx 7 系列）對 Basys 3 XC7A35T 的用量</h3>
+    <div class="res" id="util"></div>
+  </div>
+  <div>
+    <h2>RTL 模擬產生的 VGA 畫面</h2>
+    <p>testbench 分揀四枚硬幣後擷取的實際 640×480 畫面，與上方 PiTFT 版面相同。</p>
+    <img class="vga" alt="RTL 模擬 VGA 畫面" src="data:image/png;base64,@VGA@">
+    <h3 style="margin:22px 0 10px;font-size:20px">檔案</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>檔案</th><th>內容</th></tr></thead><tbody id="files"></tbody></table></div>
+  </div>
+</div></section>
+
+<script>
+/*@WEIGHTS@*/
+{
+// ================= 共同常數（與 RTL 相同） =================
+const TYPES=['empty','penny','nickel','dime','quarter'];
+const NAMES={penny:'Penny',nickel:'Nickel',dime:'Dime',quarter:'Quarter'};
+const PAN_OF={1:0,2:60,3:120,4:180};
+const RADII={penny:34.0,nickel:37.5,dime:32.0,quarter:43.0};
+const COLORS={penny:[185,115,75],nickel:[170,170,168],dime:[182,182,186],quarter:[176,176,178]};
+const VALUE={penny:1,nickel:5,dime:10,quarter:25};
+const CW=240,CH=200,BORDER=8;
+const P0={SNAP:350,PAN:200,TILT:500,FG:40,RN:34.5,RQ:40,BG:70,NZ:4,SP:1540};
+let P={...P0};
+const S=['S_IDLE','S_SPIN','S_VOTE','S_D_PAN','S_D_W1','S_D_TILT','S_D_UP','S_D_W3','S_HALT'];
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.hidden=true;document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+
+// ================= MLP 權重 =================
+const W1=(()=>{const b=atob(MLP.w1),a=new Int8Array(b.length);for(let i=0;i<b.length;i++)a[i]=(b.charCodeAt(i)<<24)>>24;return a})();
+const HN=MLP.b1.length;
+
+// ================= 亂數 =================
+let seed=12345;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const gaussF=()=>{let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const NT=new Float32Array(1<<16);for(let i=0;i<NT.length;i++)NT[i]=gaussF();
+let np=0;const gauss=()=>NT[(np=(np+1)&65535)];
+
+// ================= 影像（RGB565） =================
+function makeFrame(coins){
+  np=Math.floor(rnd()*65536);
+  const r5=new Uint8Array(CW*CH),g6=new Uint8Array(CW*CH),b5=new Uint8Array(CW*CH);
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){
+    let R=P.BG,G=P.BG,B=P.BG;const n=gauss()*P.NZ;R+=n;G+=n;B+=n;
+    for(const c of coins){
+      const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);
+      if(d<=c.r){const col=c.col,sh=1+.25*Math.max(0,1-Math.hypot(dx+c.r/3,dy+c.r/3)/c.r),t=gauss()*10;
+        R=col[0]*sh+t;G=col[1]*sh+t;B=col[2]*sh+t;}
+    }
+    const i=y*CW+x,cl=v=>Math.max(0,Math.min(255,Math.round(v)));
+    r5[i]=cl(R)>>3;g6[i]=cl(G)>>2;b5[i]=cl(B)>>3;
+  }
+  return {r5,g6,b5};
+}
+const gray=(r,g,b)=>{const r8=(r<<3)|(r>>2),g8=(g<<2)|(g>>4),b8=(b<<3)|(b>>2);return Math.floor((r8*4899+g8*9617+b8*1868+8192)/16384)};
+
+// coin_geometry（位元精確）
+function geometry(F){
+  const n=CW*CH-(CW-2*BORDER)*(CH-2*BORDER),recip=Math.floor(2**32/n);
+  const gr=new Uint8Array(CW*CH);let tot=0;
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const i=y*CW+x,v=gray(F.r5[i],F.g6[i],F.b5[i]);gr[i]=v;
+    if(x<BORDER||x>=CW-BORDER||y<BORDER||y>=CH-BORDER)tot+=v;}
+  const bg=Math.floor(tot*recip/2**32);
+  const fg=new Uint8Array(CW*CH);for(let i=0;i<CW*CH;i++)fg[i]=Math.abs(gr[i]-bg)>P.FG?1:0;
+  let a=0,sx=0,sy=0,x0=1e9,x1=-1,y0=1e9,y1=-1;const m=new Uint8Array(CW*CH);
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const i=y*CW+x,l=x>0?fg[i-1]:0,r=x<CW-1?fg[i+1]:0,c=fg[i];
+    if((l&c)|(c&r)|(l&r)){m[i]=1;a++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+  const cap=Math.floor(800*800*355/(113*256))*2;
+  const res={area:a,bg,present:false,rq4:0,cx:0,cy:0,mask:m,circ:false};
+  if(a===0||a>cap){res.rq4=a?4095:0;return res}
+  res.cx=Math.floor(sx/a);res.cy=Math.floor(sy/a);
+  res.rq4=Math.min(4095,Math.floor(Math.sqrt(Math.floor(a*28928/355))));
+  const w=x1-x0+1,h=y1-y0+1;
+  res.circ=a*100>=66*w*h&&a*100<=92*w*h&&Math.abs(w-h)*4<=Math.max(w,h);
+  res.present=res.circ&&res.rq4>=480&&res.rq4<=800;return res;
+}
+function histogram(F,g){
+  const h=new Int32Array(512);
+  for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const d2=(x-g.cx)**2+(y-g.cy)**2;if(d2*355<=g.area*113){const i=y*CW+x;
+    h[((F.b5[i]>>2)<<6)|((F.g6[i]>>3)<<3)|(F.r5[i]>>2)]++;}}
+  return h;
+}
+function mlp(h){
+  let ss=0;for(let i=0;i<512;i++)ss+=h[i]*h[i];
+  let norm=Math.floor(Math.sqrt(ss));if(!norm)norm=1;
+  let out=0;
+  for(let j=0;j<HN;j++){let acc=0;const o=j*512;for(let i=0;i<512;i++)if(h[i])acc+=W1[o+i]*h[i];
+    let z=Math.floor(Math.abs(acc)*256/norm);if(acc<0)z=-z;const zb=z+MLP.b1[j];if(zb>0)out+=zb*MLP.w2[j];}
+  const logit=out+MLP.b2;return {penny:logit>0,logit,norm};
+}
+
+// ================= 機構 + FSM 狀態 =================
+let M;
+function hwReset(){
+  M={t:0,state:0,spin:false,pan:90,tilt:20,panA:90,tiltA:20,disc:0,cnt:{penny:0,nickel:0,dime:0,quarter:0},
+     ms:0,snap:0,votes:[0,0,0,0,0],dtype:0,hopper:M?M.hopper:[],flying:null,platform:[],bins:{0:[],60:[],120:[],180:[]},floor:0,
+     frameT:0,pipe:'G',pg:null,pf:null,last:null,hist:null,mres:null,correct:0,wrong:0,la:[],lastSlot:0,i2c:0,res:[],halted:false};
+}
+hwReset();
+const log=(s)=>{const el=$('log');el.textContent=(`[${(M.t/1000).toFixed(2)} s] ${s}\n`+el.textContent).slice(0,6000)};
+
+function platformCoins(){return M.platform.map(c=>({x:CW/2+c.ox,y:CH/2+c.oy,r:c.r,col:c.col}))}
+
+// vision pipeline: 每 33.3 ms 一張影格；幾何在影格 k，直方圖在影格 k+1
+function visionFrame(){
+  const F=makeFrame(platformCoins());
+  const g=geometry(F);M.lastF=F;M.lastG=g;
+  if(M.pipe==='G'){
+    if(!g.present)return result(0,g);
+    if(g.rq4>=Math.round(P.RQ*16))return result(4,g);
+    M.pg=g;M.pipe='H';return;
+  }
+  // 'H'：直方圖影格；硬幣已離開 -> empty
+  const pg=M.pg;M.pipe='G';
+  if(!g.present)return result(0,g);
+  const h=histogram(F,pg),r=mlp(h);M.hist=h;M.mres=r;
+  const t=r.penny?1:(pg.rq4>Math.round(P.RN*16)?2:3);
+  result(t,pg);
+}
+function result(t,g){
+  M.res.push({t:M.t,type:t});
+  // sorter_ctrl：take = res_valid && snap_ms >= SNAP_MS
+  if(M.snap<P.SNAP)return;
+  M.snap=0;M.last={type:t,g};
+  if(M.state===1&&t!==0){M.spin=false;M.state=2;M.votes=[0,0,0,0,0];log(`偵測到硬幣 → stop_spinner()`);}
+  else if(M.state===2){
+    M.votes[t]++;
+    if(t===0&&M.votes[0]>=3){M.state=1;M.spin=true;log('連續 3 次 empty → 重新啟動 spinner');}
+    else if(t!==0&&M.votes[t]>=3){M.dtype=t;M.state=3;}
+  }
+}
+function step(dt){
+  M.t+=dt;M.ms+=dt;if(M.snap<P.SNAP)M.snap+=dt;
+  // ---- FSM ----
+  switch(M.state){
+    case 3:{const k=TYPES[M.dtype];M.cnt[k]++;M.pan=PAN_OF[M.dtype];M.ms=0;M.state=4;M.i2c=M.t;log(`${NAMES[k]} 3 票 → 計數 +1，pan → ${M.pan}°`);break}
+    case 4:if(M.ms>=P.PAN){M.tilt=120;M.ms=0;M.state=5;M.i2c=M.t}break;
+    case 5:if(M.ms>=P.TILT){M.tilt=20;M.ms=0;M.state=6;M.i2c=M.t}break;
+    case 6:if(M.ms>=200){M.pan=90;M.state=7;M.i2c=M.t}break;
+    case 7:M.state=1;M.spin=true;M.snap=0;break;
+  }
+  // ---- 伺服動態（約 0.1 s / 60°） ----
+  const sv=0.6*dt;M.panA+=Math.max(-sv,Math.min(sv,M.pan-M.panA));M.tiltA+=Math.max(-sv,Math.min(sv,M.tilt-M.tiltA));
+  // ---- 送幣盤 ----
+  if(M.spin){const w=(P.SP-1500)/40*300;M.disc=(M.disc+w*dt/1000)%360;
+    if(M.disc<M.lastSlot&&M.hopper.length&&!M.flying){const k=M.hopper.shift();M.flying={k,p:0};renderHopper();
+      if(w>420&&M.hopper.length&&rnd()<.5){M.flyExtra=M.hopper.shift();renderHopper();log('轉速過快：兩枚硬幣同時落下');}}
+    M.lastSlot=M.disc;}
+  // ---- 斜坡 ----
+  if(M.flying){M.flying.p+=dt/350;if(M.flying.p>=1){
+    const add=k=>{const j=RADII[k]*(1+(rnd()-.5)*.03),c=COLORS[k].map(v=>v*(.92+rnd()*.12));
+      if(Math.abs(M.panA-90)<8&&M.tiltA<40)M.platform.push({k,r:j,col:c,ox:Math.round((rnd()-.5)*8)+(M.platform.length?2*j:0),oy:Math.round((rnd()-.5)*8)});
+      else{M.floor++;log(`${NAMES[k]} 落下時手臂不在原位 → 掉到地上`);}};
+    add(M.flying.k);if(M.flyExtra){add(M.flyExtra);M.flyExtra=null;}M.flying=null;}}
+  // ---- 傾倒 ----
+  if(M.tiltA>90&&M.platform.length){
+    const ang=[0,60,120,180].reduce((a,b)=>Math.abs(b-M.panA)<Math.abs(a-M.panA)?b:a);
+    for(const c of M.platform){
+      if(Math.abs(ang-M.panA)<15){M.bins[ang].push(c.k);const want={penny:0,nickel:60,dime:120,quarter:180}[c.k];
+        if(want===ang)M.correct++;else{M.wrong++;log(`${NAMES[c.k]} 進了錯誤的貨箱 (${ang}°)`);}}
+      else{M.floor++;log(`pan 尚未到位 (${M.panA.toFixed(0)}°) → ${NAMES[c.k]} 掉在貨箱之間`);}
+    }
+    M.platform=[];}
+  // ---- 相機影格 ----
+  M.frameT+=dt;if(M.frameT>=1000/30){M.frameT-=1000/30;if(M.state!==8&&M.state!==0)visionFrame();}
+  // ---- 邏輯分析儀取樣 ----
+  M.la.push([M.t,M.spin?1:0,M.state,M.pan,M.tilt]);
+  while(M.la.length&&M.la[0][0]<M.t-3000)M.la.shift();
+  while(M.res.length&&M.res[0].t<M.t-3000)M.res.shift();
+}
+// PiTFT 觸控邏輯（與原程式相同）
+function touch(x,y){
+  if(y<=180)return;
+  if(x>=212){if(M.state!==8){M.state=8;M.spin=false;M.pan=90;M.tilt=20;log('quit：手臂歸位、spinner 停止 → S_HALT（需 FPGA 重置）');}}
+  else if(x>106){for(const k in M.cnt)M.cnt[k]=0;log('reset：計數歸零');}
+  else if(M.state===0){M.state=1;M.spin=true;log('start → start_spinner()');}
+}
+
+// ================= 繪圖：機構俯視圖 =================
+const sv=$('scene');const PIV=[400,395],ARM=175,BINR=300;
+const dir=a=>[Math.cos(a*Math.PI/180),-Math.sin(a*Math.PI/180)];
+const coinFill=k=>`var(--${k})`;
+function buildScene(){
+  const bins=[0,60,120,180].map((a,i)=>{const[dx,dy]=dir(a),x=PIV[0]+dx*BINR,y=PIV[1]+dy*BINR,k=['penny','nickel','dime','quarter'][i];
+    return `<g transform="translate(${x},${y}) rotate(${-a+90})"><rect x="-48" y="-34" width="96" height="68" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+    <rect x="-40" y="-26" width="80" height="52" rx="5" fill="color-mix(in srgb,var(--${k}) 22%,var(--panel))"/></g>
+    <text x="${x}" y="${y+(a===0||a===180?-58:-44)}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${NAMES[k]} · ${a}°</text>
+    <g id="bin${a}"></g>`}).join('');
+  sv.innerHTML=`
+  <defs><radialGradient id="disc"><stop offset="0" stop-color="color-mix(in srgb,var(--panel) 70%,#8a6a45)"/><stop offset="1" stop-color="color-mix(in srgb,var(--panel) 40%,#6b4f30)"/></radialGradient></defs>
+  <path d="M${PIV[0]-BINR-40} ${PIV[1]} A ${BINR+40} ${BINR+40} 0 0 1 ${PIV[0]+BINR+40} ${PIV[1]}" fill="none" stroke="var(--line)" stroke-dasharray="4 6"/>
+  ${bins}
+  <rect x="380" y="128" width="40" height="80" rx="4" fill="color-mix(in srgb,var(--blue) 12%,var(--panel))" stroke="var(--line)"/>
+  <text x="430" y="172" font-size="13" fill="var(--mute)">斜坡</text>
+  <g id="feeder" transform="translate(400,72)"><circle r="56" fill="url(#disc)" stroke="var(--line)" stroke-width="2"/>
+    <g id="discRot"><rect x="-9" y="-50" width="18" height="18" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><circle r="6" fill="var(--ink)"/></g></g>
+  <text x="400" y="146" font-size="13" fill="var(--mute)" text-anchor="end" dx="-28">送幣盤 →</text>
+  <g id="flyLayer"></g>
+  <rect x="${400-62}" y="${PIV[1]-ARM-62}" width="124" height="124" fill="none" stroke="var(--acc)" stroke-dasharray="5 5" opacity=".7"/>
+  <g transform="translate(472,${PIV[1]-ARM-12})"><rect width="44" height="26" rx="4" fill="var(--ink)"/><circle cx="22" cy="13" r="8" fill="var(--blue)"/></g>
+  <text x="472" y="${PIV[1]-ARM+32}" font-size="13" fill="var(--mute)">相機視野</text>
+  <g id="arm"></g>
+  <g id="tiltG" transform="translate(26,26)"><rect x="-10" y="-10" width="150" height="100" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+    <text x="0" y="8" font-size="13" fill="var(--mute)">tilt 側視</text><line x1="20" y1="70" x2="120" y2="70" stroke="var(--line)" stroke-width="2"/>
+    <g id="tiltArm" transform="translate(40,70)"><line x1="0" y1="0" x2="70" y2="0" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><circle r="6" fill="var(--acc)"/></g>
+    <text id="tiltTxt" x="0" y="86" font-size="13" fill="var(--ink)"></text></g>
+  <g transform="translate(634,26)"><rect x="-10" y="-10" width="150" height="100" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+    <text x="0" y="8" font-size="13" fill="var(--mute)">pan 伺服</text><text id="panTxt" x="0" y="44" font-size="26" font-weight="700" fill="var(--ink)"></text>
+    <text id="floorTxt" x="0" y="80" font-size="13" fill="var(--mute)"></text></g>`;
+}
+buildScene();
+function drawScene(){
+  $('discRot').setAttribute('transform',`rotate(${-M.disc})`);
+  const [dx,dy]=dir(M.panA),ex=PIV[0]+dx*ARM,ey=PIV[1]+dy*ARM;
+  const tilt=Math.max(0,M.tiltA-20)/100,sq=1-.55*tilt;
+  let coins=M.platform.map((c,i)=>`<circle cx="${(c.ox/3).toFixed(1)}" cy="${(c.oy/3+i*6).toFixed(1)}" r="${(c.r*.42).toFixed(1)}" fill="${coinFill(c.k)}" stroke="#0005"/>`).join('');
+  $('arm').innerHTML=`<line x1="${PIV[0]}" y1="${PIV[1]}" x2="${ex}" y2="${ey}" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="${PIV[0]}" cy="${PIV[1]}" r="18" fill="var(--band)" stroke="var(--line)" stroke-width="3"/>
+    <g transform="translate(${ex},${ey}) rotate(${-M.panA}) scale(${sq},1)"><ellipse rx="34" ry="34" fill="color-mix(in srgb,var(--panel) 80%,var(--blue))" stroke="var(--ink)" stroke-width="2"/>
+    <g transform="rotate(${M.panA})">${coins}</g></g>`;
+  let fl='';if(M.flying){const y=100+M.flying.p*(PIV[1]-ARM-100);fl=`<circle cx="400" cy="${y}" r="${RADII[M.flying.k]*.42}" fill="${coinFill(M.flying.k)}" stroke="#0005"/>`}
+  $('flyLayer').innerHTML=fl;
+  for(const a of [0,60,120,180]){const [ddx,ddy]=dir(a),x=PIV[0]+ddx*BINR,y=PIV[1]+ddy*BINR,b=M.bins[a];
+    $('bin'+a).innerHTML=b.slice(-24).map((k,i)=>`<circle cx="${x-30+(i%8)*8.5}" cy="${y-14+Math.floor(i/8)*12}" r="${RADII[k]*.2}" fill="${coinFill(k)}" stroke="#0006"/>`).join('')+
+      `<text x="${x}" y="${y+24}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${b.length}</text>`;}
+  $('tiltArm').setAttribute('transform',`translate(40,70) rotate(${-(M.tiltA-20)*0.6})`);
+  $('tiltTxt').textContent=`tilt ${M.tiltA.toFixed(0)}° → 目標 ${M.tilt}°`;
+  $('panTxt').textContent=`${M.panA.toFixed(0)}°`;
+  $('floorTxt').textContent=M.floor?`掉落 ${M.floor} 枚`:`目標 ${M.pan}°`;
+}
+
+// ================= PiTFT =================
+const tc=$('tft').getContext('2d');
+function drawTFT(){
+  tc.setTransform(2,0,0,2,0,0);tc.fillStyle='#000';tc.fillRect(0,0,320,240);tc.fillStyle='#fff';tc.textAlign='center';tc.textBaseline='middle';
+  tc.font='700 16px "Red Hat Mono",monospace';
+  tc.fillText(`Penny: ${M.cnt.penny}`,80,40);tc.fillText(`Dime: ${M.cnt.dime}`,240,40);
+  tc.fillText(`Nickel: ${M.cnt.nickel}`,80,80);tc.fillText(`Quarter: ${M.cnt.quarter}`,240,80);
+  tc.font='700 32px "Red Hat Mono",monospace';tc.fillText(`$ ${(total()/100).toFixed(2)}`,160,120);
+  tc.font='700 16px "Red Hat Mono",monospace';tc.fillText('start',40,220);tc.fillText('reset',160,220);tc.fillText('quit',280,220);
+  if(M.state===8){tc.fillStyle='#e0115f';tc.font='12px "Red Hat Mono",monospace';tc.fillText('HALT - press FPGA reset',160,170);}
+}
+const total=()=>M.cnt.penny+5*M.cnt.nickel+10*M.cnt.dime+25*M.cnt.quarter;
+$('tft').addEventListener('click',e=>{const r=e.target.getBoundingClientRect();touch((e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*240)});
+
+// ================= 相機與直方圖 =================
+const cc=$('cam').getContext('2d'),ci=cc.createImageData(CW,CH);
+function drawCam(){
+  const F=M.lastF,g=M.lastG;if(!F)return;
+  for(let i=0;i<CW*CH;i++){const o=i*4;ci.data[o]=(F.r5[i]<<3)|(F.r5[i]>>2);ci.data[o+1]=(F.g6[i]<<2)|(F.g6[i]>>4);ci.data[o+2]=(F.b5[i]<<3)|(F.b5[i]>>2);ci.data[o+3]=255;
+    if(g.mask[i]&&g.present){ci.data[o]=(ci.data[o]+224)>>1;ci.data[o+1]=(ci.data[o+1]+17)>>1;ci.data[o+2]=(ci.data[o+2]+95)>>1;}}
+  cc.putImageData(ci,0,0);
+  cc.strokeStyle='#ffffff88';cc.setLineDash([3,3]);cc.strokeRect(BORDER+.5,BORDER+.5,CW-2*BORDER-1,CH-2*BORDER-1);cc.setLineDash([]);
+  if(g.area&&g.rq4<4095){const r=g.rq4/16;cc.strokeStyle=g.present?'#e0115f':'#f5b04a';cc.lineWidth=2;cc.beginPath();cc.arc(g.cx+.5,g.cy+.5,r,0,7);cc.stroke();
+    cc.beginPath();cc.moveTo(g.cx-6,g.cy);cc.lineTo(g.cx+6,g.cy);cc.moveTo(g.cx,g.cy-6);cc.lineTo(g.cx,g.cy+6);cc.stroke();}
+  const kv=[['背景亮度',g.bg],['前景面積',g.area+' px'],['等效半徑',g.area&&g.rq4<4095?(g.rq4/16).toFixed(2)+' px':'—'],['質心',g.area?`(${g.cx}, ${g.cy})`:'—'],['圓度',g.area?(g.circ?'通過':'不通過'):'—'],['有硬幣',g.present?'是':'否']];
+  $('geo').innerHTML=kv.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+}
+const hc=$('hist').getContext('2d');
+function drawHist(){
+  const c=$('hist'),W=c.clientWidth||600,H=230;if(c.width!==Math.round(W*2)){c.width=Math.round(W*2);c.height=H*2;}
+  hc.setTransform(2,0,0,2,0,0);hc.clearRect(0,0,W,H);
+  const h=M.hist;const ink=getComputedStyle(c).color;
+  hc.fillStyle=ink;hc.font='13px "Red Hat Text",sans-serif';
+  if(!h){hc.fillText('等待第一枚非 quarter 硬幣…',10,24);return}
+  const vals=[];let mx=1;for(let i=0;i<512;i++)if(h[i]){vals.push(i);mx=Math.max(mx,h[i]);}
+  const ord=vals.sort((a,b)=>h[b]-h[a]).slice(0,40);
+  const bw=(W-20)/ord.length,base=H-36;
+  ord.forEach((b,i)=>{const R=(b&7)*32+16,G=((b>>3)&7)*32+16,B=(b>>6)*32+16,hh=Math.max(2,Math.sqrt(h[b]/mx)*(base-20));
+    hc.fillStyle=`rgb(${R},${G},${B})`;hc.fillRect(10+i*bw+1,base-hh,Math.max(1,bw-2),hh);});
+  hc.fillStyle=ink;hc.fillText('前 40 個非零 bin（高度取平方根）',10,H-12);
+  const sum=h.reduce((a,b)=>a+b,0);
+  $('histkv').innerHTML=`<dt>遮罩內像素</dt><dd>${sum}</dd><dt>非零 bin</dt><dd>${vals.length} / 512</dd><dt>‖h‖₂（硬體開根號）</dt><dd>${M.mres?M.mres.norm:'—'}</dd>`;
+}
+function drawMLP(){
+  const L=M.last;
+  if(L){const t=TYPES[L.type];$('verdict').textContent=L.type?NAMES[t]:'沒有硬幣';$('verdict').style.color=L.type?'var(--acc)':'var(--mute)';}
+  $('logit').textContent=M.mres?`logit = ${M.mres.logit.toExponential(3)}  → ${M.mres.penny?'penny':'silver'}`:'logit —';
+  const v=M.votes;$('votes').innerHTML=['penny','nickel','dime','quarter','empty'].map((k,i)=>{const n=v[i===4?0:i+1];
+    return `<span>${k==='empty'?'empty':NAMES[k]}</span><span class="pips">${[0,1,2].map(j=>`<i class="${j<n?'f':''}"></i>`).join('')}</span>`}).join('');
+}
+
+// ================= 邏輯分析儀 =================
+const lc=$('la').getContext('2d');
+function drawLA(){
+  const c=$('la'),W=c.clientWidth,H=c.clientHeight;if(!W)return;if(c.width!==W*2||c.height!==H*2){c.width=W*2;c.height=H*2;}
+  lc.setTransform(2,0,0,2,0,0);lc.clearRect(0,0,W,H);
+  const ink=getComputedStyle(c).color,mute=css('--mute'),acc='#e0115f',blue=css('--blue');
+  const LW=Math.min(110,W*.24),x0=LW,x1=W-6,t1=M.t,t0=t1-3000,X=t=>x0+(t-t0)/3000*(x1-x0);
+  const rows=['spinner_run','feeder_pwm','pan_us','tilt_us','pca_i2c','res_valid','state'];const rh=(H-10)/rows.length;
+  lc.font='13px "Red Hat Mono",monospace';lc.textBaseline='middle';
+  rows.forEach((r,i)=>{lc.fillStyle=mute;lc.fillText(r,2,8+rh*i+rh/2);lc.strokeStyle=mute;lc.globalAlpha=.25;lc.beginPath();lc.moveTo(x0,8+rh*(i+1));lc.lineTo(x1,8+rh*(i+1));lc.stroke();lc.globalAlpha=1;});
+  const yr=(i,v)=>8+rh*i+rh*.15+(1-v)*rh*.6;
+  const D=M.la;if(!D.length)return;
+  lc.lineWidth=1.5;
+  // spinner_run
+  lc.strokeStyle=ink;lc.beginPath();D.forEach((d,j)=>{const x=X(d[0]),y=yr(0,d[1]);j?lc.lineTo(x,y):lc.moveTo(x,y)});lc.stroke();
+  // feeder_pwm：真實脈波 1540/21540 us
+  lc.strokeStyle=acc;lc.beginPath();const per=20+P.SP/1000;let on=false;
+  for(let k=0;k<D.length;k++){const d=D[k];if(!d[1])continue;const ts=Math.ceil(d[0]/per)*per;const nx=D[k+1]?D[k+1][0]:t1;
+    for(let t=ts;t<nx;t+=per){const xa=X(t),xb=X(t+P.SP/1000);lc.moveTo(xa,yr(1,0));lc.lineTo(xa,yr(1,1));lc.lineTo(Math.max(xb,xa+1),yr(1,1));lc.lineTo(Math.max(xb,xa+1),yr(1,0));}}
+  lc.stroke();lc.strokeStyle=ink;lc.globalAlpha=.4;lc.beginPath();lc.moveTo(x0,yr(1,0));lc.lineTo(x1,yr(1,0));lc.stroke();lc.globalAlpha=1;
+  // pan / tilt pulse width (us)
+  const us=a=>501+Math.floor(a*2000/180);
+  [[2,3],[3,4]].forEach(([row,idx])=>{lc.strokeStyle=ink;lc.beginPath();D.forEach((d,j)=>{const x=X(d[0]),y=yr(row,(us(d[idx])-500)/2000);j?lc.lineTo(x,y):lc.moveTo(x,y)});lc.stroke();
+    const v=us(D[D.length-1][idx]);lc.fillStyle=ink;lc.fillText(v+' µs',Math.max(x0,x1-62),yr(row,(v-500)/2000)-8);});
+  // i2c bursts
+  lc.fillStyle=blue;D.forEach((d,j)=>{if(j&&(d[3]!==D[j-1][3]||d[4]!==D[j-1][4])){lc.fillRect(X(d[0]),yr(4,1),3,rh*.6)}});
+  // res_valid
+  const rc=['#8a93a8','#c0703f','#4b5d7a','#9fb0c8','#3d4f6b'];
+  M.res.forEach(r=>{lc.fillStyle=rc[r.type];lc.fillRect(X(r.t)-1,yr(5,1),3,rh*.6)});
+  // state bus
+  let sx=x0,ps=D[0][2];lc.lineWidth=1;
+  const seg=(a,b,s)=>{lc.strokeStyle=ink;lc.strokeRect(a,yr(6,1),Math.max(1,b-a),rh*.6);if(b-a>46){lc.fillStyle=s===2||s>=3&&s<=7?acc:ink;lc.fillText(S[s].slice(2),a+4,yr(6,.5))}};
+  D.forEach(d=>{if(d[2]!==ps){const x=X(d[0]);seg(sx,x,ps);sx=x;ps=d[2]}});seg(sx,x1,ps);
+}
+
+// ================= FSM 圖 =================
+const FS=[[0,'IDLE',50,40],[1,'SPIN',180,40],[2,'VOTE',310,40],[3,'D_PAN',310,140],[4,'D_W1',310,230],[5,'D_TILT',180,230],[6,'D_UP',50,230],[7,'D_W3',50,140],[8,'HALT',180,140]];
+function buildFSM(){
+  const ar=(a,b,l,curve)=>{const A=FS[a],B=FS[b];const mx=(A[2]+B[2])/2+(curve||0),my=(A[3]+B[3])/2-(curve?18:0);
+    return `<path d="M${A[2]} ${A[3]} Q ${mx} ${my} ${B[2]} ${B[3]}" fill="none" stroke="var(--mute)" stroke-width="1.4" marker-end="url(#ah)"/>${l?`<text x="${mx}" y="${my-6}" font-size="11" text-anchor="middle" fill="var(--mute)">${l}</text>`:''}`};
+  $('fsm').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="30" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+  ${ar(0,1,'start')}${ar(1,2,'coin',0)}${ar(2,1,'3×empty',0)}${ar(2,3,'3 votes')}${ar(3,4)}${ar(4,5,'T_PAN')}${ar(5,6,'T_TILT')}${ar(6,7,'200ms')}${ar(7,1)}
+  ${FS.map(s=>`<g id="fs${s[0]}"><rect x="${s[2]-42}" y="${s[3]-17}" width="84" height="34" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/><text x="${s[2]}" y="${s[3]+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${s[1]}</text></g>`).join('')}
+  <text x="180" y="185" text-anchor="middle" font-size="11" fill="var(--mute)">quit（任何狀態）</text>`;
+}
+buildFSM();
+function drawFSM(){FS.forEach(s=>{const g=$('fs'+s[0]);const on=s[0]===M.state;g.children[0].setAttribute('fill',on?'#e0115f':'var(--panel)');g.children[0].setAttribute('stroke',on?'#e0115f':'var(--line)');g.children[1].setAttribute('fill',on?'#fff':'var(--ink)')})}
+
+// ================= 控制 =================
+function renderHopper(){$('hopper').innerHTML=M.hopper.map(k=>`<i style="background:var(--${k})" title="${NAMES[k]}"></i>`).join('')||'<span style="color:var(--mute);font-size:14px">料斗是空的</span>'}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{M.hopper.push(b.dataset.add);renderHopper()});
+$('addMix').onclick=()=>{const k=['penny','nickel','dime','quarter'];for(let i=0;i<12;i++)M.hopper.push(k[Math.floor(rnd()*4)]);renderHopper()};
+$('clrHop').onclick=()=>{M.hopper=[];renderHopper()};
+let speed=3,paused=false;
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('on',x===b))});
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'繼續':'暫停';$('pause').classList.toggle('on',paused)};
+$('hwreset').onclick=()=>{const h=M.hopper;hwReset();M.hopper=h;renderHopper();log('FPGA 重置（rst_btn）');};
+const PM=[['SNAP','pSNAP','vSNAP',v=>v+' ms'],['PAN','pPAN','vPAN',v=>v+' ms'],['TILT','pTILT','vTILT',v=>v+' ms'],['FG','pFG','vFG',v=>v],['RN','pRN','vRN',v=>(+v).toFixed(2)+' px'],['RQ','pRQ','vRQ',v=>(+v).toFixed(2)+' px'],['BG','pBG','vBG',v=>v],['NZ','pNZ','vNZ',v=>v],['SP','pSP','vSP',v=>v+' µs']];
+PM.forEach(([k,i,o,f])=>{$(i).oninput=()=>{P[k]=+$(i).value;$(o).textContent=f($(i).value)}});
+$('pDefault').onclick=()=>{P={...P0};PM.forEach(([k,i,o,f])=>{$(i).value=P[k];$(o).textContent=f(P[k])})};
+
+// ================= 主迴圈 =================
+let lastT=performance.now(),acc=0;
+function frame(now){
+  let dt=Math.min(100,now-lastT);lastT=now;
+  if(!paused){acc+=dt*speed;let n=0;while(acc>=2&&n<2000){step(2);acc-=2;n++}}
+  drawScene();drawTFT();drawCam();drawMLP();drawLA();drawFSM();if(M.hist!==drawHist.h){drawHist.h=M.hist;drawHist()}
+  const s=M.correct+M.wrong;$('kSorted').textContent=Object.values(M.cnt).reduce((a,b)=>a+b,0);$('kTotal').textContent='$'+(total()/100).toFixed(2);
+  $('kAcc').textContent=s?Math.round(M.correct/s*100)+'%':'—';$('kState').textContent=S[M.state];
+  requestAnimationFrame(frame);
+}
+// 開場：料斗放好一批硬幣
+['penny','quarter','dime','nickel','penny','dime','quarter','nickel'].forEach(k=>M.hopper.push(k));renderHopper();
+log('料斗已放入 8 枚硬幣，按 PiTFT 上的 start 開始');
+new ResizeObserver(()=>{drawHist.h=null}).observe($('hist'));
+requestAnimationFrame(frame);
+
+// ================= 報告資料 =================
+const C=[
+ ['Raspberry Pi + Python 2（thread、np.fromstring）','bad','不相容','FPGA 板（範例 Basys 3）；硬體平行取代執行緒'],
+ ['picamera / Pi Camera V2（MIPI CSI-2）','mid','需調整','OV7670 DVP + SCCB 設定（dvp_capture、ov7670_init）；KV260 等有 MIPI 的板可用原相機'],
+ ['cv2.HoughCircles（minR 30, maxR 50）','bad','不相容','coin_geometry：前景分割、多數決濾波、等效半徑 √(A/π)、圓度檢查'],
+ ['cv2.calcHist 8×8×8 + normalize + 圓形遮罩','bad','不相容','color_mlp：512-bin BRAM 直方圖 + 硬體 L2 範數'],
+ ['sklearn MLPClassifier（lbfgs）','bad','不相容','color_mlp：定點推論 512→100→1，權重由 train_mlp.py 匯出'],
+ ['RPi.GPIO PWM（GPIO13, 1.54 ms）','bad','不相容','feeder_servo：1540 µs / 21540 µs，與原公式相同'],
+ ['Waveshare PCA9685.py（I2C 0x40）','bad','不相容','pca9685_ctrl：相同暫存器序列，prescale 121'],
+ ['Pan-Tilt HAT 硬體','good','相容','接 FPGA I2C 直接沿用；或用 pan_pwm / tilt_pwm 直推伺服'],
+ ['Parallax 連續旋轉伺服','good','相容','3.3 V 訊號可驅動'],
+ ['PiTFT + pygame 觸控','mid','需調整','vga_ui（640×480，同版面）+ 三顆按鈕'],
+ ['start_job 投票 / dump_coin 時序','bad','不相容','sorter_ctrl：3 票、3 次 empty、0.2 / 0.5 / 0.2 s，與原程式相同'],
+ ['紙板機構、斜坡、貨箱、補光燈','good','相容','完全沿用'],
+];
+$('compat').innerHTML=C.map(r=>`<tr><td data-l="原程式">${r[0]}</td><td data-l="相容性"><span class="${r[1]}">${r[2]}</span></td><td data-l="FPGA">${r[3]}</td></tr>`).join('');
+const V=[['全系統模擬','PASS：四種硬幣各 1 枚，總額 $0.41'],['RTL 與 golden model','12 / 12 次逐位元相同（半徑與 logit）'],['UART 特徵傾印','512 bin 與 golden 完全一致'],['PCA9685 OFF 計數','pan 0/60/90/120/180° = 102/239/307/375/512'],['送幣伺服 PWM','1540 µs 高電位 / 21540 µs 週期'],['quit / reset','手臂歸位、送幣停止 / 計數歸零'],['管線防護','硬幣在直方圖影格已離開 → 判為 empty']];
+$('verif').innerHTML=V.map(r=>`<tr><td data-l="項目">${r[0]}</td><td data-l="結果">${r[1]}</td></tr>`).join('');
+const U=[['LUT',4372,20800],['Flip-flop',2116,41600],['RAMB18',24,100],['DSP48',23,90]];
+$('util').innerHTML=U.map(u=>`<span>${u[0]}</span><span class="bar"><i style="width:${(u[1]/u[2]*100).toFixed(1)}%"></i></span><span>${u[1].toLocaleString()} / ${u[2].toLocaleString()}</span>`).join('');
+const FL=[['fpga/rtl/coin_sorter_top.v','頂層、CDC、UART log'],['fpga/rtl/vision.v','相機擷取、幾何、直方圖 + MLP'],['fpga/rtl/sorter_ctrl.v','主狀態機'],['fpga/rtl/servo.v / i2c.v','伺服 PWM、PCA9685、OV7670'],['fpga/rtl/vga_ui.v','PiTFT 畫面'],['fpga/tools/train_mlp.py','訓練並匯出權重'],['fpga/sim/','testbench 與 Makefile'],['fpga/constraints/basys3.xdc','腳位']];
+$('files').innerHTML=FL.map(r=>`<tr><td data-l="檔案"><code>${r[0]}</code></td><td data-l="內容">${r[1]}</td></tr>`).join('');
+}
+</script>
